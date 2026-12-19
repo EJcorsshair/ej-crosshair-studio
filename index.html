@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e0e10">
+  <meta name="description" content="Download EJ Crosshair Studio til Windows. Byg, sammenlign og test crosshairs, og udforsk pro-spillerprofiler i den gratis app fra EJ." data-da-content="Download EJ Crosshair Studio til Windows. Byg, sammenlign og test crosshairs, og udforsk pro-spillerprofiler i den gratis app fra EJ." data-en-content="Download EJ Crosshair Studio for Windows. Design, compare, and test crosshairs, and explore pro player profiles.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://ejcorsshair.github.io/ej-crosshair-studio/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="EJ Crosshair Studio">
+  <meta property="og:title" content="EJ Crosshair Studio | Crosshair-editor til Windows" data-da-content="EJ Crosshair Studio | Crosshair-editor til Windows" data-en-content="EJ Crosshair Studio | Crosshair Editor for Windows">
+  <meta property="og:description" content="Byg, sammenlign og test crosshairs med EJ Crosshair Studio. Hent Windows-setup eller prøv live-demoen." data-da-content="Byg, sammenlign og test crosshairs med EJ Crosshair Studio. Hent Windows-setup eller prøv live-demoen." data-en-content="Design, compare, and test crosshairs with EJ Crosshair Studio. Download the Windows setup or try the live demo.">
+  <meta property="og:url" content="https://ejcorsshair.github.io/ej-crosshair-studio/">
+  <meta property="og:image" content="https://ejcorsshair.github.io/ej-crosshair-studio/assets/app-preview.png">
+  <meta property="og:image:alt" content="EJ Crosshair Studio app med crosshair-editor og kontrolpanel" data-da-content="EJ Crosshair Studio app med crosshair-editor og kontrolpanel" data-en-content="EJ Crosshair Studio app with the crosshair editor and control panel">
+  <meta name="twitter:card" content="summary_large_image">
+  <title data-da="EJ Crosshair Studio | Crosshair-editor til Windows" data-en="EJ Crosshair Studio | Crosshair Editor for Windows">EJ Crosshair Studio | Crosshair-editor til Windows</title>
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "EJ Crosshair Studio",
+      "operatingSystem": "Windows",
+      "applicationCategory": "GameApplication",
+      "description": "Byg, sammenlign og test crosshairs, og udforsk pro-spillerprofiler.",
+      "url": "https://ejcorsshair.github.io/ej-crosshair-studio/"
+    }
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0e0e10;
+      --bg-soft: #141416;
+      --panel: #1a1a1e;
+      --panel-hover: #222228;
+      --line: #2a2a32;
+      --line-bright: #3a3a45;
+      --text: #efefef;
+      --muted: #9a9aa6;
+      --accent: #ff4655;
+      --accent-light: #ff6b76;
+      --green: #3dd68c;
+      --radius: 16px;
+      font-family: Inter, "Segoe UI", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 8% 0, #ff46550b, transparent 34rem),
+        radial-gradient(ellipse at 92% 10%, #6370ff0a, transparent 32rem),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      border: 1px solid #ff465533;
+      border-radius: 999px;
+      padding: 7px 12px;
+      background: #ff465510;
+      color: #ffb0b6;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 14px #ff465599;
+      content: "";
+    }
+    .button {
+      display: inline-flex;
+      min-height: 46px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      border: 1px solid var(--line-bright);
+      border-radius: 10px;
+      padding: 0 17px;
+      background: var(--panel);
+      color: var(--text);
+      font-size: .9rem;
+      font-weight: 650;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+      cursor: pointer;
+    }
+    .button:hover { transform: translateY(-2px); border-color: #676773; background: var(--panel-hover); }
+    .button-primary { border-color: var(--accent); background: var(--accent); color: white; }
+    .button-primary:hover { border-color: var(--accent-light); background: var(--accent-light); }
+    .button:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+    .button-small { min-height: 38px; padding-inline: 13px; font-size: .82rem; }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .language-switch {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--line-bright);
+      border-radius: 999px;
+      padding: 3px;
+      background: #101013;
+      box-shadow: inset 0 1px 3px #0008;
+    }
+    .language-option {
+      display: grid;
+      width: 36px;
+      height: 32px;
+      place-items: center;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      cursor: pointer;
+      transition: background .18s ease, box-shadow .18s ease, transform .18s ease;
+    }
+    .language-option img { display: block; width: 20px; height: 14px; border-radius: 2px; box-shadow: 0 0 0 1px #ffffff38; }
+    .language-option:hover { transform: translateY(-1px); background: #ffffff10; }
+    .language-option[aria-pressed="true"] { background: #ff46551f; box-shadow: inset 0 0 0 1px #ff465588, 0 0 12px #ff465522; }
+    .language-option:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 2px; }
+    .site-header {
+      position: sticky;
+      z-index: 20;
+      top: 0;
+      border-bottom: 1px solid #ffffff0d;
+      background: #0e0e10eF;
+      backdrop-filter: blur(18px);
+    }
+    .nav {
+      display: flex;
+      min-height: 72px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 22px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 11px; font-size: .95rem; font-weight: 700; }
+    .brand img { width: 34px; height: 34px; border-radius: 9px; }
+    .brand span { color: var(--muted); font-weight: 500; }
+    .brand strong { color: var(--text); font-weight: 750; }
+    .nav-links { display: flex; align-items: center; gap: 27px; color: var(--muted); font-size: .86rem; }
+    .nav-links a:hover { color: var(--text); }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 96px 0 92px;
+      background:
+        radial-gradient(ellipse at 78% 42%, #ff46551c, transparent 38%),
+        radial-gradient(ellipse at 15% 8%, #ffffff09, transparent 36%);
+    }
+    .hero::before {
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(#ffffff08 1px, transparent 1px), linear-gradient(90deg, #ffffff08 1px, transparent 1px);
+      background-size: 52px 52px;
+      content: "";
+      mask-image: linear-gradient(to bottom, #000 0%, transparent 92%);
+      opacity: .42;
+      pointer-events: none;
+    }
+    .hero::after {
+      position: absolute;
+      right: -180px;
+      bottom: -450px;
+      width: 680px;
+      height: 680px;
+      border: 1px solid #ff465511;
+      border-radius: 50%;
+      box-shadow: 0 0 0 70px #ff465506, 0 0 0 140px #ff465503;
+      content: "";
+      pointer-events: none;
+    }
+    .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.02fr .98fr; align-items: center; gap: 64px; }
+    .hero-grid > div:first-child { animation: rise-in .7s ease-out both; }
+    h1 { max-width: 680px; margin: 19px 0 18px; font-size: clamp(2.9rem, 5.8vw, 4.9rem); line-height: 1.01; letter-spacing: -.07em; }
+    h1 span { color: var(--accent); }
+    h1 .hero-title-first { color: var(--text); }
+    .hero-copy { max-width: 510px; margin: 0; color: var(--muted); font-size: 1.04rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 11px; margin-top: 30px; }
+    .hero-actions .button-primary { box-shadow: 0 10px 28px #ff465533; }
+    .launch-card .hero-actions { margin-top: 0; }
+    .showcase-caption { display: flex; align-items: center; justify-content: space-between; gap: 14px; border-top: 1px solid #ffffff10; padding: 14px 17px; background: #151519; }
+    .showcase-caption strong { display: block; color: var(--text); font-size: .8rem; }
+    .showcase-caption span { color: var(--muted); font-size: .72rem; }
+    .showcase-caption .preview-label { border: 1px solid #ffffff16; border-radius: 999px; padding: 5px 9px; color: #b9b9c5; font-size: .64rem; font-weight: 700; letter-spacing: .08em; }
+    .virus-total-section { padding: 56px 0 64px; background: radial-gradient(ellipse at 50% 0, #263d671a, transparent 55%), #121316; }
+    .virus-total-section .section-heading { margin-bottom: 25px; }
+    .virus-total-report {
+      display: block;
+      max-width: 1000px;
+      margin-inline: auto;
+      overflow: hidden;
+      border: 1px solid #344260;
+      border-radius: 18px;
+      padding: 10px;
+      background: linear-gradient(145deg, #1a2130, #121318);
+      box-shadow: 0 24px 70px #0008, 0 0 54px #4966a51a;
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    .virus-total-report:hover { transform: translateY(-3px); border-color: #6079aa; box-shadow: 0 30px 80px #0009, 0 0 60px #4966a526; }
+    .virus-total-report-top { display: flex; align-items: center; gap: 11px; padding: 2px 6px 14px; }
+    .virus-total-report-top img { width: 27px; height: 27px; border-radius: 7px; padding: 4px; background: #fff; }
+    .virus-total-report-title { display: grid; gap: 2px; }
+    .virus-total-report-title strong { color: #e4eafb; font-size: .82rem; }
+    .virus-total-report-title small { color: #9da9c0; font-size: .7rem; }
+    .virus-total-report-open { margin-left: auto; color: #a9c1ff; font-size: .76rem; font-weight: 650; }
+    .virus-total-report-image { display: block; width: 100%; height: auto; border-radius: 11px; }
+    .virus-total-report-note { max-width: 1000px; margin: 14px auto 0; color: var(--muted); font-size: .76rem; text-align: center; }
+    .hero-note { display: flex; align-items: center; gap: 9px; margin-top: 22px; color: #777783; font-size: .8rem; }
+    .hero-note > span:first-child { color: var(--green); font-size: 1rem; }
+    .showcase {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #ffffff1b;
+      border-radius: 17px;
+      background: #141416;
+      box-shadow: 0 32px 90px #000b, 0 0 70px #ff46551a;
+      animation: rise-in .8s .12s ease-out both;
+    }
+    .showcase-image { display: block; width: 100%; height: auto; }
+    .trust-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 25px; color: #9a9aa6; font-size: .72rem; }
+    .trust-row span { border: 1px solid #ffffff12; border-radius: 999px; padding: 6px 10px; background: #ffffff05; }
+    .trust-row span::before { margin-right: 7px; color: var(--green); content: "✓"; }
+    .section { padding: 88px 0; }
+    .section-muted { border-block: 1px solid #ffffff0a; background: #121214; }
+    .section-heading { max-width: 650px; margin: 0 auto 38px; text-align: center; }
+    .section-heading h2 { margin: 11px 0; font-size: clamp(1.9rem, 3.5vw, 2.7rem); line-height: 1.13; letter-spacing: -.045em; }
+    .section-heading p { margin: 0; color: var(--muted); }
+    .live-app-shell { overflow: hidden; border: 1px solid var(--line-bright); border-radius: var(--radius); background: #0e0e10; box-shadow: 0 24px 70px #0007; }
+    .live-app-header { display: flex; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 1px solid var(--line); padding: 13px 16px; background: #141416; color: var(--muted); font-size: .78rem; }
+    .live-app-header strong { color: var(--text); font-weight: 650; }
+    .live-app-badge { border: 1px solid #ff465544; border-radius: 999px; padding: 4px 9px; color: #ff9aa2; font-size: .68rem; font-weight: 700; white-space: nowrap; }
+    .live-app-frame { display: block; width: 100%; height: min(840px, 88vh); min-height: 700px; border: 0; background: #0e0e10; }
+    .live-app-note { margin: 0; border-top: 1px solid var(--line); padding: 11px 16px; color: #858591; font-size: .73rem; }
+    .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
+    .feature {
+      min-height: 190px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 21px;
+      background: linear-gradient(145deg, #1a1a1e, #141416);
+      transition: border-color .18s ease, transform .18s ease;
+    }
+    .feature:hover { transform: translateY(-4px); border-color: #ff465566; box-shadow: 0 14px 36px #0005, 0 0 24px #ff46550d; }
+    .feature-icon { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid #ff465544; border-radius: 12px; background: linear-gradient(145deg, #ff465524, #ff46550a); color: #ff8b94; font-size: 1.1rem; }
+    .feature h3 { margin: 16px 0 7px; font-size: .98rem; }
+    .feature p { margin: 0; color: var(--muted); font-size: .81rem; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+    .step { position: relative; padding-top: 15px; }
+    .step-number { color: var(--accent); font-size: .75rem; font-weight: 800; letter-spacing: .1em; }
+    .step h3 { margin: 10px 0 5px; font-size: 1rem; }
+    .step p { margin: 0; color: var(--muted); font-size: .82rem; }
+    .launch-card {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+      border: 1px solid #ff465533;
+      border-radius: 18px;
+      padding: 36px;
+      background: radial-gradient(ellipse at 86% 30%, #ff46551d, transparent 40%), #171417;
+    }
+    .launch-card h2 { margin: 10px 0 8px; font-size: clamp(1.65rem, 3vw, 2.25rem); letter-spacing: -.04em; }
+    .launch-card p { max-width: 560px; margin: 0; color: var(--muted); }
+    .status-pill { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #ff465544; border-radius: 999px; padding: 6px 10px; background: #ff465514; color: #ff9aa2; font-size: .72rem; font-weight: 700; }
+    .footer { padding: 26px 0 36px; color: #777783; font-size: .76rem; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; border-top: 1px solid var(--line); padding-top: 22px; }
+    .footer-brand { color: var(--text); font-weight: 650; }
+    .auth-dialog { width: min(440px, calc(100% - 32px)); border: 1px solid var(--line-bright); border-radius: 16px; padding: 26px; background: var(--panel); color: var(--text); box-shadow: 0 24px 80px #000b; }
+    .auth-dialog::backdrop { background: #000b; backdrop-filter: blur(4px); }
+    .auth-dialog h2 { margin: 0 0 8px; font-size: 1.3rem; }
+    .auth-dialog p { margin: 0 0 18px; color: var(--muted); font-size: .9rem; }
+    .auth-form { display: grid; gap: 12px; }
+    .auth-form label { display: grid; gap: 6px; color: var(--muted); font-size: .84rem; }
+    .auth-form input { width: 100%; min-height: 44px; border: 1px solid var(--line-bright); border-radius: 8px; padding: 0 12px; background: #101013; color: var(--text); }
+    .auth-form input:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 2px; }
+    .auth-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 4px; }
+    .auth-actions .button { flex: 1; }
+    .auth-status { min-height: 1.4em; margin: 4px 0 0 !important; color: var(--muted); font-size: .82rem !important; }
+    .auth-close { float: right; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 1.3rem; }
+    :focus-visible { outline: 2px solid #ff7983; outline-offset: 3px; }
+    @keyframes rise-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 850px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 44px; }
+      .hero { padding-top: 65px; }
+      .showcase { max-width: 640px; }
+    }
+    @media (max-width: 650px) {
+      .wrap { width: min(100% - 28px, 1120px); }
+      .nav { min-height: 62px; }
+      .nav-links { display: none; }
+      .nav .button { min-height: 37px; padding-inline: 11px; font-size: .76rem; }
+      .nav-actions { gap: 7px; }
+      .language-option { width: 32px; height: 29px; }
+      .language-option img { width: 18px; height: 12px; }
+      .brand { gap: 8px; font-size: .83rem; }
+      .brand img { width: 30px; height: 30px; }
+      .hero { padding: 56px 0 57px; }
+      h1 { font-size: clamp(2.55rem, 13vw, 3.7rem); }
+      .hero-copy { font-size: .94rem; }
+      .section { padding: 66px 0; }
+      .virus-total-section { padding: 48px 0; }
+      .live-app-frame { height: 820px; min-height: 820px; }
+      .feature-grid { grid-template-columns: 1fr 1fr; }
+      .feature { min-height: 185px; padding: 16px; }
+      .steps { grid-template-columns: 1fr; gap: 20px; }
+      .launch-card { align-items: flex-start; flex-direction: column; padding: 25px; }
+      .virus-total-report-open { font-size: .7rem; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+    }
+    @media (max-width: 420px) {
+      .feature-grid { grid-template-columns: 1fr; }
+      .nav { gap: 8px; }
+      .brand { font-size: .75rem; }
+      .brand img { width: 26px; height: 26px; }
+      .nav-actions { gap: 5px; }
+      .nav-actions .button { padding-inline: 7px; font-size: .68rem; }
+      .language-option { width: 29px; height: 27px; }
+      .language-option img { width: 17px; height: 11px; }
+      .hero-actions .button { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="EJ Crosshair Studio, forsiden" data-da-aria-label="EJ Crosshair Studio, forsiden" data-en-aria-label="EJ Crosshair Studio, home">
+        <img src="assets/icon.png" alt="">
+        <span><strong>EJ Crosshair</strong> Studio</span>
+      </a>
+      <nav class="nav-links" aria-label="Hovedmenu" data-da-aria-label="Hovedmenu" data-en-aria-label="Main navigation">
+        <a href="#funktioner" data-da="Funktioner" data-en="Features">Funktioner</a>
+        <a href="#demo" data-da="Prøv editoren" data-en="Try the editor">Prøv editoren</a>
+        <a href="#virus-total">VirusTotal</a>
+        <a href="#lancering" data-da="Lancering" data-en="Download">Lancering</a>
+      </nav>
+      <div class="nav-actions">
+        <div class="language-switch" id="language-switch" role="group" aria-label="Vælg sprog" data-da-aria-label="Vælg sprog" data-en-aria-label="Choose language">
+          <button class="language-option" type="button" data-language="da" aria-label="Dansk" title="Dansk" aria-pressed="true" data-da-aria-label="Dansk" data-en-aria-label="Danish" data-da-title="Dansk" data-en-title="Danish">
+            <img src="assets/flag-da.svg" alt="">
+          </button>
+          <button class="language-option" type="button" data-language="en" aria-label="Engelsk" title="Engelsk" aria-pressed="false" data-da-aria-label="Engelsk" data-en-aria-label="English" data-da-title="Engelsk" data-en-title="English">
+            <img src="assets/flag-en.svg" alt="">
+          </button>
+        </div>
+        <button class="button button-small" id="authButton" type="button" data-da="Log ind" data-en="Sign in">Log ind</button>
+        <button class="button button-small button-primary" type="button" data-download-setup aria-label="Hent installationsprogrammet til EJ Crosshair Studio" data-da-aria-label="Hent installationsprogrammet til EJ Crosshair Studio" data-en-aria-label="Download the EJ Crosshair Studio installer"><span data-da="Hent Setup" data-en="Download setup">Download setup</span> <span aria-hidden="true">↓</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow" data-da="Skabt af EJ · Til Windows" data-en="Made by EJ · For Windows">Skabt af EJ · Til Windows</div>
+          <h1><span class="hero-title-first" data-da="Dit sigte." data-en="Your crosshair.">Dit sigte.</span><br><span data-da="Din præcision." data-en="Your precision.">Din præcision.</span></h1>
+          <p class="hero-copy" data-da="Design, test og gem dit crosshair i ét værktøj. Udforsk profiler til CS2 og Valorant, og finjustér detaljerne, til det passer til dig." data-en="Design, test, and save your crosshair in one place. Explore CS2 and Valorant profiles, then fine-tune every detail to suit your style.">Design, test og gem dit crosshair i ét værktøj. Udforsk profiler til CS2 og Valorant, og finjustér detaljerne, til det passer til dig.</p>
+          <div class="hero-actions">
+            <button class="button button-primary" type="button" data-download-setup aria-label="Hent installationsprogrammet til EJ Crosshair Studio" data-da-aria-label="Hent installationsprogrammet til EJ Crosshair Studio" data-en-aria-label="Download the EJ Crosshair Studio installer"><span data-da="Hent Setup" data-en="Download setup">Download setup</span> <span aria-hidden="true">↓</span></button>
+            <a class="button" href="#demo" data-da="Prøv live-demoen" data-en="Try the live demo">Prøv live-demoen</a>
+          </div>
+          <div class="hero-note"><span aria-hidden="true">●</span><span data-da="Windows-setup · login kræves" data-en="Windows setup · sign-in required">Windows-setup · login kræves</span></div>
+          <div class="trust-row" aria-label="Fordele" data-da-aria-label="Fordele" data-en-aria-label="Features">
+            <span data-da="Byg dit eget crosshair" data-en="Build your own crosshair">Byg dit eget crosshair</span>
+            <span data-da="Test synligheden" data-en="Test visibility">Test synligheden</span>
+            <span data-da="Login kræves til download" data-en="Sign-in required to download">Login kræves til download</span>
+          </div>
+        </div>
+        <div class="showcase" aria-label="EJ Crosshair Studio app preview" data-da-aria-label="Forhåndsvisning af EJ Crosshair Studio-appen" data-en-aria-label="EJ Crosshair Studio app preview">
+          <img class="showcase-image" src="assets/app-preview.png" alt="EJ Crosshair Studio app med crosshair-editor og kontrolpanel" data-da-alt="EJ Crosshair Studio app med crosshair-editor og kontrolpanel" data-en-alt="EJ Crosshair Studio app window showing the editor and crosshair controls" width="1266" height="792">
+          <div class="showcase-caption">
+            <div><strong data-da="Crosshair-editor" data-en="Crosshair editor">Crosshair-editor</strong><span data-da="Forhåndsvisning af Windows-appen" data-en="Windows app preview">Forhåndsvisning af Windows-appen</span></div>
+            <span class="preview-label" data-da="APP-FORHÅNDSVISNING" data-en="APP PREVIEW">APP-FORHÅNDSVISNING</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section virus-total-section" id="virus-total">
+      <div class="wrap">
+        <div class="section-heading">
+          <div class="eyebrow" data-da="Transparens · VirusTotal" data-en="Transparency · VirusTotal">Transparens · VirusTotal</div>
+          <h2 data-da="Se rapporten for Setup-linket" data-en="Review the setup link report">Se rapporten for Setup-linket</h2>
+          <p data-da="Åbn rapporten for at se de seneste oplysninger om download-linket." data-en="Open the report to see the latest information about the download link.">Åbn rapporten for at se de seneste oplysninger om download-linket.</p>
+        </div>
+        <a class="virus-total-report" href="https://www.virustotal.com/gui/url/735bbd0661202a74ce2d17702fe5e4e4a739e526372bd49c16d3abef81072046?nocache=1" target="_blank" rel="noopener noreferrer" aria-label="Åbn den fulde VirusTotal URL-rapport for Setup-downloadet" data-da-aria-label="Åbn den fulde VirusTotal URL-rapport for Setup-downloadet" data-en-aria-label="Open the full VirusTotal URL report for the setup download">
+          <span class="virus-total-report-top">
+            <img src="assets/virustotal.svg" alt="" width="27" height="27">
+            <span class="virus-total-report-title"><strong data-da="VirusTotal URL-rapport" data-en="VirusTotal URL report">VirusTotal URL-rapport</strong><small data-da="Setup-downloadlink · ekstern rapport" data-en="Setup download link · external report">Setup-downloadlink · ekstern rapport</small></span>
+            <span class="virus-total-report-open" data-da="Åbn fuld rapport ↗" data-en="Open full report ↗">Åbn fuld rapport ↗</span>
+          </span>
+          <img class="virus-total-report-image" src="assets/virustotal-url-report.png" alt="Skærmbillede af VirusTotal URL-rapporten for EJ Crosshair Studio Setup-download" data-da-alt="Skærmbillede af VirusTotal URL-rapporten for EJ Crosshair Studio Setup-download" data-en-alt="Screenshot of the VirusTotal URL report for the EJ Crosshair Studio setup download">
+        </a>
+        <p class="virus-total-report-note" data-da="Billedet viser en scanning af download-linket, ikke en analyse af selve Setup-filen. VirusTotal-resultater kan ændre sig." data-en="This image shows a scan of the download link, not an analysis of the setup file itself. VirusTotal results can change.">Billedet viser en scanning af download-linket, ikke en analyse af selve Setup-filen. VirusTotal-resultater kan ændre sig.</p>
+      </div>
+    </section>
+
+    <section class="section section-muted" id="demo">
+      <div class="wrap">
+        <div class="section-heading">
+          <div class="eyebrow" data-da="Live app-demo" data-en="Live app demo">Live app-demo</div>
+          <h2 data-da="Prøv EJ Crosshair Studio her" data-en="Try EJ Crosshair Studio">Prøv EJ Crosshair Studio her</h2>
+          <p data-da="Det er appens rigtige brugerflade i demo-tilstand — udforsk editoren, profilerne og værktøjerne direkte på hjemmesiden." data-en="Explore the app's real interface in demo mode — try the editor, profiles, and tools right here.">Det er appens rigtige brugerflade i demo-tilstand — udforsk editoren, profilerne og værktøjerne direkte på hjemmesiden.</p>
+        </div>
+        <div class="live-app-shell">
+          <div class="live-app-header">
+            <strong>EJ Crosshair Studio</strong>
+            <span class="live-app-badge" data-da="WEB-DEMO · kun forhåndsvisning" data-en="WEB DEMO · preview only">WEB-DEMO · kun forhåndsvisning</span>
+          </div>
+          <iframe class="live-app-frame" src="app/index.html?demo=1&amp;v=e18a352" title="EJ Crosshair Studio live app-demo" data-da-title="EJ Crosshair Studio live app-demo" data-en-title="EJ Crosshair Studio live app demo" loading="eager" allow="clipboard-read; clipboard-write"></iframe>
+          <p class="live-app-note" data-da="Demoen viser appens grænseflade og gemmer ændringer i browseren. Overlay, globale genveje, automatisk spilgenkendelse og live ProSettings-opslag kræver Windows-appen." data-en="The demo shows the app interface and saves changes in your browser. The overlay, global hotkeys, automatic game detection, and live ProSettings lookups require the Windows app.">Demoen viser appens grænseflade og gemmer ændringer i browseren. Overlay, globale genveje, automatisk spilgenkendelse og live ProSettings-opslag kræver Windows-appen.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="funktioner">
+      <div class="wrap">
+        <div class="section-heading">
+          <div class="eyebrow" data-da="Alt samlet ét sted" data-en="Everything in one place">Alt samlet ét sted</div>
+          <h2 data-da="Værktøjer til at finde dit perfekte crosshair" data-en="Tools to find your perfect crosshair">Værktøjer til at finde dit perfekte crosshair</h2>
+          <p data-da="Fra den første idé til det færdige sigte — med plads til at prøve sig frem." data-en="From first idea to final crosshair — with room to experiment.">Fra den første idé til det færdige sigte — med plads til at prøve sig frem.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature"><div class="feature-icon" aria-hidden="true">✳</div><h3 data-da="Byg dit eget" data-en="Build your own">Byg dit eget</h3><p data-da="Finjustér form, farve, afstand, tykkelse, outline og meget mere i editoren." data-en="Fine-tune shape, color, gap, thickness, outline, and more in the editor.">Finjustér form, farve, afstand, tykkelse, outline og meget mere i editoren.</p></article>
+          <article class="feature"><div class="feature-icon" aria-hidden="true">◎</div><h3 data-da="Udforsk pro-profiler" data-en="Explore pro profiles">Udforsk pro-profiler</h3><p data-da="Find crosshair-profiler til CS2 og Valorant, og gem dine favoritter til senere." data-en="Browse CS2 and Valorant crosshair profiles and save your favorites.">Find crosshair-profiler til CS2 og Valorant, og gem dine favoritter til senere.</p></article>
+          <article class="feature"><div class="feature-icon" aria-hidden="true">◉</div><h3 data-da="Test synligheden" data-en="Test visibility">Test synligheden</h3><p data-da="Sammenlign dit crosshair på lyse, mørke og farverige baggrunde." data-en="Compare your crosshair against light, dark, and colorful backgrounds.">Sammenlign dit crosshair på lyse, mørke og farverige baggrunde.</p></article>
+          <article class="feature"><div class="feature-icon" aria-hidden="true">⇄</div><h3 data-da="Sammenlign A/B" data-en="Compare A/B">Sammenlign A/B</h3><p data-da="Se to designs side om side, og skift mellem dem med en genvej." data-en="View two designs side by side and switch between them with a hotkey.">Se to designs side om side, og skift mellem dem med en genvej.</p></article>
+          <article class="feature"><div class="feature-icon" aria-hidden="true">⌘</div><h3 data-da="Spilprofiler" data-en="Game profiles">Spilprofiler</h3><p data-da="Gem forskellige designs til dine spil, og skift mellem dem, når du spiller." data-en="Save different designs for your games and switch between them as you play.">Gem forskellige designs til dine spil, og skift mellem dem, når du spiller.</p></article>
+          <article class="feature"><div class="feature-icon" aria-hidden="true">↺</div><h3 data-da="Historik og favoritter" data-en="History and favorites">Historik og favoritter</h3><p data-da="Gem dine egne profiler og hold styr på ændringer i de pro-profiler, du følger." data-en="Save your own profiles and track updates to the pro profiles you follow.">Gem dine egne profiler og hold styr på ændringer i de pro-profiler, du følger.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-muted">
+      <div class="wrap">
+        <div class="section-heading">
+          <div class="eyebrow" data-da="Enkelt at komme i gang" data-en="Easy to get started">Enkelt at komme i gang</div>
+          <h2 data-da="Fra idé til skærm på få trin" data-en="From idea to screen in a few steps">Fra idé til skærm på få trin</h2>
+        </div>
+        <div class="steps">
+          <article class="step"><div class="step-number" data-da="01 — VÆLG" data-en="01 — CHOOSE">01 — VÆLG</div><h3 data-da="Start med en stil" data-en="Start with a style">Start med en stil</h3><p data-da="Vælg en pro-profil, eller start fra bunden med dine egne indstillinger." data-en="Choose a pro profile or start from scratch with your own settings.">Vælg en pro-profil, eller start fra bunden med dine egne indstillinger.</p></article>
+          <article class="step"><div class="step-number" data-da="02 — TILPAS" data-en="02 — CUSTOMIZE">02 — TILPAS</div><h3 data-da="Gør den til din" data-en="Make it yours">Gør den til din</h3><p data-da="Juster farve og form, og test synligheden på forskellige baggrunde." data-en="Adjust the color and shape, then test visibility against different backgrounds.">Juster farve og form, og test synligheden på forskellige baggrunde.</p></article>
+          <article class="step"><div class="step-number" data-da="03 — SPIL" data-en="03 — PLAY">03 — SPIL</div><h3 data-da="Brug dit crosshair" data-en="Use your crosshair">Brug dit crosshair</h3><p data-da="Vis crosshair-overlayet, gem profiler, og skift mellem dem med genveje." data-en="Show the crosshair overlay, save profiles, and switch between them with hotkeys.">Vis crosshair-overlayet, gem profiler, og skift mellem dem med genveje.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="lancering">
+      <div class="wrap">
+        <div class="launch-card">
+          <div>
+            <span class="status-pill"><span aria-hidden="true">●</span> <span data-da="Til Windows" data-en="For Windows">Til Windows</span></span>
+            <h2 data-da="Download EJ Crosshair Studio" data-en="Download EJ Crosshair Studio">Download EJ Crosshair Studio</h2>
+            <p data-da="Log ind for at hente installationsprogrammet til Windows. Du kan også prøve editoren direkte i browseren." data-en="Sign in to download the Windows installer. You can also try the editor in your browser.">Log ind for at hente installationsprogrammet til Windows. Du kan også prøve editoren direkte i browseren.</p>
+          </div>
+          <div class="hero-actions">
+            <button class="button button-primary" type="button" data-download-setup aria-label="Hent installationsprogrammet til EJ Crosshair Studio" data-da-aria-label="Hent installationsprogrammet til EJ Crosshair Studio" data-en-aria-label="Download the EJ Crosshair Studio installer"><span data-da="Hent Setup" data-en="Download setup">Download setup</span> <span aria-hidden="true">↓</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span class="footer-brand">EJ Crosshair Studio <span style="color:var(--muted);font-weight:400" data-da="· Lavet af EJ" data-en="· Made by EJ">· Lavet af EJ</span></span>
+      <span data-da="Login kræves til Windows-download · Web-demoen anvender ikke et rigtigt spil-overlay." data-en="Sign-in required for Windows download · The web demo does not use a real in-game overlay.">Login kræves til Windows-download · Web-demoen anvender ikke et rigtigt spil-overlay.</span>
+    </div>
+  </footer>
+
+  <dialog class="auth-dialog" id="authDialog" aria-labelledby="authTitle">
+    <button class="auth-close" id="authClose" type="button" aria-label="Luk" data-da-aria-label="Luk" data-en-aria-label="Close">×</button>
+    <h2 id="authTitle" data-da="Log ind for at hente appen" data-en="Sign in to download the app">Log ind for at hente appen</h2>
+    <p data-da="Log ind eller opret en konto med din e-mail. Supabase håndterer login og beskytter downloadet." data-en="Sign in or create an account with your email. Supabase handles sign-in and protects the download.">Log ind eller opret en konto med din e-mail. Supabase håndterer login og beskytter downloadet.</p>
+    <form class="auth-form" id="authForm">
+      <label><span data-da="E-mail" data-en="Email">E-mail</span><input id="authEmail" type="email" autocomplete="email" required></label>
+      <label><span data-da="Adgangskode" data-en="Password">Adgangskode</span><input id="authPassword" type="password" autocomplete="current-password" required></label>
+      <div class="auth-actions">
+        <button class="button button-primary" id="authLogin" type="submit" data-da="Log ind" data-en="Sign in">Log ind</button>
+        <button class="button" id="authSignup" type="button" data-da="Opret konto" data-en="Create account">Opret konto</button>
+      </div>
+      <p class="auth-status" id="authStatus" role="status" aria-live="polite"></p>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const languageButtons = document.querySelectorAll('.language-option');
+    const languageSwitch = document.getElementById('language-switch');
+    const demoFrame = document.querySelector('.live-app-frame');
+    const languageStorageKey = 'ej-crosshair-studio-language';
+
+    function readSavedLanguage() {
+      try {
+        return window.localStorage.getItem(languageStorageKey);
+      } catch (error) {
+        console.warn('Could not read the saved language preference.', error);
+        return null;
+      }
+    }
+
+    function applyLanguage(language, savePreference) {
+      document.documentElement.lang = language;
+
+      document.querySelectorAll('[data-da][data-en]').forEach((element) => {
+        element.textContent = element.getAttribute(`data-${language}`);
+      });
+
+      document.querySelectorAll('[data-da-aria-label][data-en-aria-label]').forEach((element) => {
+        element.setAttribute('aria-label', element.getAttribute(`data-${language}-aria-label`));
+      });
+      document.querySelectorAll('[data-da-title][data-en-title]').forEach((element) => {
+        element.setAttribute('title', element.getAttribute(`data-${language}-title`));
+      });
+      document.querySelectorAll('[data-da-content][data-en-content]').forEach((element) => {
+        element.setAttribute('content', element.getAttribute(`data-${language}-content`));
+      });
+      document.querySelectorAll('[data-da-alt][data-en-alt]').forEach((element) => {
+        element.setAttribute('alt', element.getAttribute(`data-${language}-alt`));
+      });
+
+      if (savePreference) {
+        try {
+          window.localStorage.setItem(languageStorageKey, language);
+        } catch (error) {
+          console.warn('Could not save the language preference.', error);
+        }
+      }
+
+      languageButtons.forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.language === language));
+      });
+
+      if (languageSwitch) {
+        languageSwitch.setAttribute('aria-label', languageSwitch.getAttribute(`data-${language}-aria-label`));
+      }
+
+      if (demoFrame && demoFrame.contentWindow) {
+        demoFrame.contentWindow.postMessage({ type: 'ejcs-language', language }, window.location.origin);
+      }
+    }
+
+    const savedLanguage = readSavedLanguage();
+    let currentLanguage = savedLanguage === 'en' ? 'en' : 'da';
+    applyLanguage(currentLanguage, false);
+
+    const SUPABASE_URL = 'https://gvrkxzrxgpsuqpxqmkdl.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_PneImS62DSsTMuYjXHSHNA_pjUSxRvU';
+    const DOWNLOAD_BUCKET = 'app-downloads';
+    const DOWNLOAD_OBJECT = 'EJCrosshairStudio-Setup.exe';
+    const authDialog = document.getElementById('authDialog');
+    const authStatus = document.getElementById('authStatus');
+    const authButton = document.getElementById('authButton');
+    const authForm = document.getElementById('authForm');
+    const authEmail = document.getElementById('authEmail');
+    let supabaseClient = null;
+    let activeSession = null;
+    let pendingDownload = false;
+
+    function authConfigured() {
+      return window.supabase && SUPABASE_URL.startsWith('https://') &&
+        !SUPABASE_URL.includes('YOUR_PROJECT_ID') && !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY');
+    }
+
+    function setAuthMessage(message, isError) {
+      authStatus.textContent = message;
+      authStatus.style.color = isError ? '#ff8b93' : '';
+    }
+
+    function updateAuthButton() {
+      if (!authButton) return;
+      authButton.dataset.da = activeSession ? 'Log ud' : 'Log ind';
+      authButton.dataset.en = activeSession ? 'Sign out' : 'Sign in';
+      authButton.textContent = activeSession
+        ? (currentLanguage === 'en' ? 'Sign out' : 'Log ud')
+        : (currentLanguage === 'en' ? 'Sign in' : 'Log ind');
+    }
+
+    function openAuthDialog(message) {
+      if (!authConfigured()) {
+        const notice = !window.supabase
+          ? (currentLanguage === 'en' ? 'The sign-in service could not load. Check your internet connection.' : 'Login-tjenesten kunne ikke indlæses. Kontrollér internetforbindelsen.')
+          : (currentLanguage === 'en'
+            ? 'Downloads are not configured yet. The site owner must finish the private download setup.'
+            : 'Download er ikke sat op endnu. Ejeren af hjemmesiden skal først færdiggøre den private downloadopsætning.');
+        window.alert(notice);
+        return;
+      }
+      if (message) setAuthMessage(message, false);
+      if (!authDialog.open) authDialog.showModal();
+      authEmail.focus();
+    }
+
+    async function downloadSetup() {
+      if (!supabaseClient) {
+        openAuthDialog();
+        return;
+      }
+      const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+      if (sessionError) throw sessionError;
+      activeSession = sessionData.session;
+      updateAuthButton();
+      if (!activeSession) {
+        pendingDownload = true;
+        openAuthDialog(currentLanguage === 'en' ? 'Sign in before downloading.' : 'Log ind før du downloader.');
+        return;
+      }
+      const buttons = document.querySelectorAll('[data-download-setup]');
+      buttons.forEach((button) => { button.disabled = true; });
+      try {
+        const { data, error } = await supabaseClient.storage
+          .from(DOWNLOAD_BUCKET)
+          .createSignedUrl(DOWNLOAD_OBJECT, 60, { download: DOWNLOAD_OBJECT });
+        if (error) throw error;
+        if (!data || !data.signedUrl) throw new Error('A secure download link could not be created.');
+        window.location.assign(data.signedUrl);
+      } catch (error) {
+        console.error('Secure setup download failed.', error);
+        window.alert(currentLanguage === 'en'
+          ? 'The secure download is unavailable. Please contact the site owner.'
+          : 'Det sikre download er ikke tilgængeligt. Kontakt ejeren af hjemmesiden.');
+      } finally {
+        buttons.forEach((button) => { button.disabled = false; });
+      }
+    }
+
+    authForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!supabaseClient) {
+        openAuthDialog();
+        return;
+      }
+      const button = document.getElementById('authLogin');
+      button.disabled = true;
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email: authEmail.value.trim(),
+          password: document.getElementById('authPassword').value
+        });
+        if (error) throw error;
+        activeSession = data.session;
+        updateAuthButton();
+        authDialog.close();
+        setAuthMessage('', false);
+        if (pendingDownload) {
+          pendingDownload = false;
+          await downloadSetup();
+        }
+      } catch (error) {
+        setAuthMessage(error.message || (currentLanguage === 'en' ? 'Sign in failed.' : 'Kunne ikke logge ind.'), true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById('authSignup').addEventListener('click', async () => {
+      if (!authForm.reportValidity()) return;
+      if (!supabaseClient) {
+        openAuthDialog();
+        return;
+      }
+      const button = document.getElementById('authSignup');
+      button.disabled = true;
+      try {
+        const { data, error } = await supabaseClient.auth.signUp({
+          email: authEmail.value.trim(),
+          password: document.getElementById('authPassword').value,
+          options: { emailRedirectTo: window.location.origin + window.location.pathname }
+        });
+        if (error) throw error;
+        activeSession = data.session;
+        updateAuthButton();
+        if (activeSession) {
+          authDialog.close();
+          setAuthMessage('', false);
+          if (pendingDownload) {
+            pendingDownload = false;
+            await downloadSetup();
+          }
+        } else {
+          setAuthMessage(currentLanguage === 'en'
+            ? 'Check your email to confirm the account, then sign in.'
+            : 'Tjek din e-mail for at bekræfte kontoen, og log derefter ind.', false);
+        }
+      } catch (error) {
+        setAuthMessage(error.message || (currentLanguage === 'en' ? 'Account creation failed.' : 'Kontoen kunne ikke oprettes.'), true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById('authButton').addEventListener('click', async () => {
+      if (!activeSession) {
+        openAuthDialog();
+        return;
+      }
+      try {
+        const { error } = await supabaseClient.auth.signOut();
+        if (error) throw error;
+      } catch (error) {
+        console.error('Sign out failed.', error);
+        window.alert(currentLanguage === 'en' ? 'Sign out failed.' : 'Kunne ikke logge ud.');
+      }
+    });
+    document.getElementById('authClose').addEventListener('click', () => authDialog.close());
+    authDialog.addEventListener('click', (event) => {
+      if (event.target === authDialog) authDialog.close();
+    });
+    document.querySelectorAll('[data-download-setup]').forEach((button) => {
+      button.addEventListener('click', () => {
+        downloadSetup().catch((error) => {
+          console.error('Secure setup download failed.', error);
+          window.alert(currentLanguage === 'en'
+            ? 'The secure download is unavailable. Please contact the site owner.'
+            : 'Det sikre download er ikke tilgængeligt. Kontakt ejeren af hjemmesiden.');
+        });
+      });
+    });
+
+    if (authConfigured()) {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
+      supabaseClient.auth.getSession().then(({ data, error }) => {
+        if (error) {
+          console.error('Could not restore the sign-in session.', error);
+          return;
+        }
+        activeSession = data.session;
+        updateAuthButton();
+      });
+      supabaseClient.auth.onAuthStateChange((_event, session) => {
+        activeSession = session;
+        updateAuthButton();
+      });
+    }
+    updateAuthButton();
+
+    languageButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        currentLanguage = button.dataset.language;
+        applyLanguage(currentLanguage, true);
+      });
+    });
+
+    demoFrame.addEventListener('load', () => {
+      demoFrame.contentWindow.postMessage({ type: 'ejcs-language', language: currentLanguage }, window.location.origin);
+    });
+  </script>
+</body>
+</html>
