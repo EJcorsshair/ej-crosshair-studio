@@ -1,0 +1,5 @@
+[functions.discord-config]
+verify_jwt = true
+
+[functions.discord-post-message]
+verify_jwt = true
