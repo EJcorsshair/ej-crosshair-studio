@@ -9,8 +9,9 @@ import {
   corsHeaders,
   requireDashboardAccess,
 } from "../_shared/discord.ts";
+import type { DiscordChannel } from "../_shared/discord.ts";
 
-type RequestBody = { message?: string };
+type RequestBody = { message?: string; channelId?: string };
 
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") {
@@ -24,14 +25,18 @@ Deno.serve(async (request) => {
     const { discordUserId } = await authenticateDiscordUser(request);
     const body = await request.json() as RequestBody;
     const message = typeof body.message === "string" ? body.message.trim() : "";
+    const channelId = typeof body.channelId === "string" ? body.channelId.trim() : "";
     if (!message || message.length > 1800) {
       throw new HttpError(400, "Write a message up to 1,800 characters long.");
+    }
+    if (!/^\d{17,20}$/.test(channelId)) {
+      throw new HttpError(400, "Enter a valid Discord channel ID.");
     }
 
     const service = createServiceClient();
     const { data: config, error: configError } = await service
       .from("discord_server_config")
-      .select("guild_id,channel_id")
+      .select("guild_id")
       .eq("id", 1)
       .maybeSingle();
     if (configError) throw new HttpError(500, "Could not load Discord settings.");
@@ -39,6 +44,16 @@ Deno.serve(async (request) => {
 
     const botToken = getDiscordBotToken();
     await requireDashboardAccess(botToken, config.guild_id, discordUserId);
+    const channels = await discordApi<DiscordChannel[]>(
+      botToken,
+      `/guilds/${config.guild_id}/channels`,
+    );
+    const targetChannel = channels.find((channel) =>
+      channel.id === channelId && (channel.type === 0 || channel.type === 5)
+    );
+    if (!targetChannel) {
+      throw new HttpError(400, "The channel ID must belong to the dashboard server and be a text or announcement channel.");
+    }
 
     const { data: rateLimitClaimed, error: rateLimitError } = await service.rpc(
       "claim_discord_post",
@@ -49,7 +64,7 @@ Deno.serve(async (request) => {
       throw new HttpError(429, "Please wait 30 seconds before sending another message.");
     }
 
-    await discordApi(botToken, `/channels/${config.channel_id}/messages`, {
+    await discordApi(botToken, `/channels/${targetChannel.id}/messages`, {
       method: "POST",
       body: JSON.stringify({
         content: `${message}\n\n— <@${discordUserId}>`,
