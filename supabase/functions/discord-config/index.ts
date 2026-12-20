@@ -3,6 +3,7 @@ import {
   corsHeaders,
   createServiceClient,
   discordApi,
+  DiscordApiError,
   errorResponse,
   getDiscordBotToken,
   HttpError,
@@ -22,6 +23,64 @@ type RequestBody = {
 
 const isSnowflake = (value: string | undefined): value is string =>
   typeof value === "string" && /^\d{17,20}$/.test(value);
+
+const setupPlanVersion = 2;
+type PlannedChannel = { name: string; type: 0 | 2; topic?: string };
+type PlannedCategory = { name: string; channels: PlannedChannel[] };
+
+const professionalSetupPlan: PlannedCategory[] = [
+  {
+    name: "EJ Crosshair Studio",
+    channels: [
+      { name: "welcome", type: 0, topic: "Start here for information about the EJ Crosshair Studio community." },
+      { name: "announcements", type: 0, topic: "Official EJ Crosshair Studio news and updates." },
+      { name: "community", type: 0, topic: "Discuss EJ Crosshair Studio and share your crosshair setups." },
+      { name: "support", type: 0, topic: "Ask for help with EJ Crosshair Studio." },
+    ],
+  },
+  {
+    name: "INFORMATION",
+    channels: [
+      { name: "rules", type: 0, topic: "Community guidelines and expectations." },
+      { name: "server-guide", type: 0, topic: "How to use the server and find the right channels." },
+      { name: "release-notes", type: 0, topic: "Updates and changes to EJ Crosshair Studio." },
+      { name: "status-updates", type: 0, topic: "Service availability and important operational updates." },
+    ],
+  },
+  {
+    name: "COMMUNITY",
+    channels: [
+      { name: "general-chat", type: 0, topic: "General conversation with the EJ Crosshair Studio community." },
+      { name: "crosshair-showcase", type: 0, topic: "Share crosshair designs, presets, and screenshots." },
+      { name: "cs2-crosshairs", type: 0, topic: "Discuss and share crosshair setups for Counter-Strike 2." },
+      { name: "valorant-crosshairs", type: 0, topic: "Discuss and share crosshair setups for VALORANT." },
+      { name: "clips-and-screenshots", type: 0, topic: "Share gameplay clips and screenshots." },
+      { name: "off-topic", type: 0, topic: "Conversations that do not fit elsewhere." },
+    ],
+  },
+  {
+    name: "SUPPORT",
+    channels: [
+      { name: "bug-reports", type: 0, topic: "Report reproducible issues with the app or website." },
+      { name: "feature-requests", type: 0, topic: "Suggest improvements and vote on ideas." },
+      { name: "known-issues", type: 0, topic: "Track acknowledged issues and workarounds." },
+      { name: "help-desk", type: 0, topic: "Get help with setup, profiles, and using the app." },
+    ],
+  },
+  {
+    name: "VOICE LOUNGE",
+    channels: [
+      { name: "Community Lounge", type: 2 },
+      { name: "CS2 Squad 1", type: 2 },
+      { name: "VALORANT Squad 1", type: 2 },
+    ],
+  },
+];
+
+const publicSetupPlan = professionalSetupPlan.map((category) => ({
+  name: category.name,
+  channels: category.channels.map(({ name, type }) => ({ name, type })),
+}));
 
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") {
@@ -50,6 +109,7 @@ Deno.serve(async (request) => {
       }
       return jsonResponse({
         clientId: Deno.env.get("DISCORD_CLIENT_ID") || "",
+        setupPlanVersion,
         config: data ? {
           guildId: data.guild_id,
           guildName: data.guild_name,
@@ -70,55 +130,92 @@ Deno.serve(async (request) => {
         channels: channels
           .filter((channel) => channel.type === 0 || channel.type === 5)
           .map(({ id, name }) => ({ id, name })),
+        setupPlanVersion,
+        setupPlan: publicSetupPlan,
+        setupExisting: channels.map(({ name, type }) => ({ name, type })),
       });
     }
 
     if (body.action === "setup") {
       if (body.confirmed !== true) {
-        throw new HttpError(400, "Confirm the server setup before creating channels.");
+        throw new HttpError(400, "Confirm the professional server setup before creating channels.");
       }
 
       const created: string[] = [];
       const existing: string[] = [];
-      let category = channels.find((channel) =>
-        channel.type === 4 && channel.name.toLowerCase() === "ej crosshair studio"
-      );
-      if (!category) {
-        category = await discordApi<DiscordChannel>(botToken, `/guilds/${body.guildId}/channels`, {
-          method: "POST",
-          body: JSON.stringify({ name: "EJ Crosshair Studio", type: 4 }),
-        });
-        created.push("EJ Crosshair Studio");
-      } else {
-        existing.push("EJ Crosshair Studio");
-      }
+      let createdCategoryCount = 0;
+      let createdChannelCount = 0;
+      let rateLimited = false;
 
-      const baselineChannels = [
-        { name: "welcome", topic: "Start here for information about the EJ Crosshair Studio community." },
-        { name: "announcements", topic: "Official EJ Crosshair Studio news and updates." },
-        { name: "community", topic: "Discuss EJ Crosshair Studio and share your crosshair setups." },
-        { name: "support", topic: "Ask for help with EJ Crosshair Studio." },
-      ];
-      for (const baselineChannel of baselineChannels) {
-        const found = channels.find((channel) =>
-          channel.type === 0 && channel.name.toLowerCase() === baselineChannel.name
-        );
-        if (found) {
-          existing.push(`#${baselineChannel.name}`);
-          continue;
+      setupCategories: for (const plannedCategory of professionalSetupPlan) {
+        let categoryId = channels.find((channel) =>
+          channel.type === 4 && channel.name.toLowerCase() === plannedCategory.name.toLowerCase()
+        )?.id;
+        if (!categoryId) {
+          try {
+            const category = await discordApi<DiscordChannel>(botToken, `/guilds/${body.guildId}/channels`, {
+              method: "POST",
+              body: JSON.stringify({ name: plannedCategory.name, type: 4 }),
+            });
+            categoryId = category.id;
+          } catch (error) {
+            if (error instanceof DiscordApiError && error.status === 429) {
+              rateLimited = true;
+              break;
+            }
+            throw error;
+          }
+          created.push(`Category: ${plannedCategory.name}`);
+          createdCategoryCount += 1;
+        } else {
+          existing.push(`Category: ${plannedCategory.name}`);
         }
-        await discordApi<DiscordChannel>(botToken, `/guilds/${body.guildId}/channels`, {
-          method: "POST",
-          body: JSON.stringify({
-            ...baselineChannel,
-            type: 0,
-            parent_id: category.id,
-          }),
-        });
-        created.push(`#${baselineChannel.name}`);
+        if (!categoryId) throw new HttpError(500, "Discord did not return the created category ID.");
+
+        for (const plannedChannel of plannedCategory.channels) {
+          const found = channels.find((channel) =>
+            (channel.type === plannedChannel.type || (plannedChannel.type === 0 && channel.type === 5)) &&
+            channel.name.toLowerCase() === plannedChannel.name.toLowerCase()
+          );
+          if (found) {
+            existing.push(plannedChannel.type === 2
+              ? `Voice: ${plannedChannel.name}`
+              : `#${plannedChannel.name}`);
+            continue;
+          }
+
+          try {
+            await discordApi<DiscordChannel>(botToken, `/guilds/${body.guildId}/channels`, {
+              method: "POST",
+              body: JSON.stringify({
+                ...plannedChannel,
+                parent_id: categoryId,
+              }),
+            });
+          } catch (error) {
+            if (error instanceof DiscordApiError && error.status === 429) {
+              rateLimited = true;
+              break setupCategories;
+            }
+            throw error;
+          }
+          created.push(plannedChannel.type === 2
+            ? `Voice: ${plannedChannel.name}`
+            : `#${plannedChannel.name}`);
+          createdChannelCount += 1;
+        }
       }
 
-      return jsonResponse({ guild: { id: guild.id, name: guild.name }, created, existing });
+      return jsonResponse({
+        guild: { id: guild.id, name: guild.name },
+        setupPlanVersion,
+        complete: !rateLimited,
+        rateLimited,
+        created,
+        existing,
+        createdCategoryCount,
+        createdChannelCount,
+      });
     }
 
     if (body.action === "save") {
