@@ -139,6 +139,7 @@ type DiscordMember = { roles: string[] };
 
 export const dashboardGuildId = "1583982431084486783";
 export const dashboardRoleId = "1584027398230249482";
+export const developerRoleId = "1584032580137783497";
 
 export function hasAdministratorPermission(permissions: string): boolean {
   return /^\d+$/.test(permissions) && (BigInt(permissions) & 8n) !== 0n;
@@ -165,7 +166,7 @@ async function requireGuildAdmin(
     }
   }
 
-  if (guild.owner_id === discordUserId) return { guild, roles };
+  if (guild.owner_id === discordUserId) return { guild, roles, member };
   const memberRoleIds = new Set([guildId, ...member.roles]);
   const isAdmin = roles.some((role) =>
     memberRoleIds.has(role.id) && hasAdministratorPermission(role.permissions)
@@ -175,7 +176,7 @@ async function requireGuildAdmin(
       ? "Only server administrators with the required Discord role can access the dashboard."
       : "Only a server owner or administrator can configure Discord.");
   }
-  return { guild, roles };
+  return { guild, roles, member };
 }
 
 export async function requireDashboardRole(
@@ -188,6 +189,20 @@ export async function requireDashboardRole(
     discordUserId,
     dashboardRoleId,
   );
+}
+
+export async function requireDashboardDeveloperRole(
+  botToken: string,
+  discordUserId: string,
+) {
+  const { guild, roles, member } = await requireDashboardRole(botToken, discordUserId);
+  if (!roles.some((role) => role.id === developerRoleId)) {
+    throw new HttpError(503, "The required Developer role is not present in its Discord server.");
+  }
+  if (!member.roles.includes(developerRoleId)) {
+    throw new HttpError(403, "You need the Developer role to manage app releases.");
+  }
+  return { guild, roles, member };
 }
 
 export async function requireDashboardAccess(
