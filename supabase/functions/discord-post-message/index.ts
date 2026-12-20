@@ -3,15 +3,17 @@ import {
   createServiceClient,
   discordApi,
   errorResponse,
+  eventsChannelId,
   getDiscordBotToken,
   HttpError,
   jsonResponse,
   corsHeaders,
+  newsChannelId,
   requireDashboardAccess,
 } from "../_shared/discord.ts";
 import type { DiscordChannel } from "../_shared/discord.ts";
 
-type RequestBody = { message?: string; channelId?: string };
+type RequestBody = { message?: string; channelId?: string; messageType?: unknown };
 
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") {
@@ -26,11 +28,26 @@ Deno.serve(async (request) => {
     const body = await request.json() as RequestBody;
     const message = typeof body.message === "string" ? body.message.trim() : "";
     const channelId = typeof body.channelId === "string" ? body.channelId.trim() : "";
+    const messageType = body.messageType === undefined ? "custom" : body.messageType;
     if (!message || message.length > 1800) {
       throw new HttpError(400, "Write a message up to 1,800 characters long.");
     }
     if (!/^\d{17,20}$/.test(channelId)) {
       throw new HttpError(400, "Enter a valid Discord channel ID.");
+    }
+    if (
+      typeof messageType !== "string" ||
+      !["announcement", "event", "update", "custom"].includes(messageType)
+    ) {
+      throw new HttpError(400, "Choose a valid dashboard message type.");
+    }
+    const requiredChannelId = messageType === "announcement"
+      ? newsChannelId
+      : messageType === "event"
+        ? eventsChannelId
+        : null;
+    if (requiredChannelId && channelId !== requiredChannelId) {
+      throw new HttpError(400, "News and event messages must use their assigned channels.");
     }
 
     const service = createServiceClient();

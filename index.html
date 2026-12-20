@@ -660,9 +660,9 @@
           <small id="dashboardGuildDetail" data-da="Forbind en eksisterende server" data-en="Connect an existing server">Forbind en eksisterende server</small>
         </article>
         <article class="dashboard-stat">
-          <span class="dashboard-stat-label" data-da="Releasekanal" data-en="Release channel">Releasekanal</span>
+          <span class="dashboard-stat-label" data-da="Standardkanal" data-en="Default channel">Standardkanal</span>
           <strong id="dashboardChannelName" data-da="Ikke valgt" data-en="Not selected">Ikke valgt</strong>
-          <small data-da="Kanal til automatiske udgivelsesbeskeder" data-en="Channel for automatic release announcements">Kanal til automatiske udgivelsesbeskeder</small>
+          <small data-da="Standard for manuelle beskeder" data-en="Default for manual messages">Standard for manuelle beskeder</small>
         </article>
         <article class="dashboard-stat">
           <span class="dashboard-stat-label" data-da="Kanalstruktur" data-en="Channel structure">Kanalstruktur</span>
@@ -676,7 +676,7 @@
           <div class="dashboard-card-heading">
             <div>
               <h3 id="discordConfigTitle" data-da="Server og kanaler" data-en="Server and channels">Server og kanaler</h3>
-              <p data-da="Forbind botten, gennemgå kanalplanen, og vælg kanal til automatiske udgivelser." data-en="Connect the bot, review the channel plan, and choose a channel for automatic releases.">Forbind botten, gennemgå kanalplanen, og vælg kanal til automatiske udgivelser.</p>
+              <p data-da="Forbind botten, gennemgå kanalplanen, og vælg standardkanal til manuelle beskeder." data-en="Connect the bot, review the channel plan, and choose a default channel for manual messages.">Forbind botten, gennemgå kanalplanen, og vælg standardkanal til manuelle beskeder.</p>
             </div>
             <span class="dashboard-card-chip" data-da="Opsætning" data-en="Setup">Opsætning</span>
           </div>
@@ -688,7 +688,7 @@
               <button class="button" id="loadDiscordOptions" type="button" data-da="Hent kanaler" data-en="Load channels">Hent kanaler</button>
               <button class="button" id="setupDiscordServer" type="button" data-da="Opret professionel opsætning" data-en="Create professional setup">Opret professionel opsætning</button>
             </div>
-            <label><span data-da="Kanal til automatiske udgivelsesbeskeder" data-en="Automatic release announcement channel">Kanal til automatiske udgivelsesbeskeder</span><select id="discordChannel" required disabled><option value="" data-da="Vælg kanal" data-en="Select a channel">Vælg kanal</option></select></label>
+            <label><span data-da="Standardkanal til manuelle beskeder" data-en="Default channel for manual messages">Standardkanal til manuelle beskeder</span><select id="discordChannel" required disabled><option value="" data-da="Vælg kanal" data-en="Select a channel">Vælg kanal</option></select></label>
             <button class="button button-primary" id="saveDiscordConfig" type="submit" data-da="Gem serveropsætning" data-en="Save server setup">Gem serveropsætning</button>
           </form>
 
@@ -709,15 +709,15 @@
           <div class="dashboard-card-heading">
             <div>
               <h3 id="discordMessageTitle" data-da="Send en besked" data-en="Send a message">Send en besked</h3>
-              <p data-da="Skriv en opdatering, og angiv ID'et på tekstkanalen, hvor den skal sendes." data-en="Write an update and enter the ID of the text channel where it should be sent.">Skriv en opdatering, og angiv ID'et på tekstkanalen, hvor den skal sendes.</p>
+              <p data-da="Nyheder og events sendes til deres faste kanaler. Ved andre beskeder kan du angive en tekstkanals ID." data-en="News and events go to their assigned channels. For other messages, enter a text channel ID.">Nyheder og events sendes til deres faste kanaler. Ved andre beskeder kan du angive en tekstkanals ID.</p>
             </div>
             <span class="dashboard-card-chip" data-da="Kun administratorer" data-en="Admins only">Kun administratorer</span>
           </div>
           <form class="discord-message-form dashboard-message-form" id="discordMessageForm">
             <p class="dashboard-template-heading" data-da="Start med en skabelon" data-en="Start with a template">Start med en skabelon</p>
             <div class="dashboard-message-templates" aria-label="Message templates" data-da-aria-label="Beskedskabeloner" data-en-aria-label="Message templates">
-              <button class="dashboard-template-button" type="button" data-message-template="announcement" data-da="📢 Nyhed" data-en="📢 Announcement">📢 Nyhed</button>
-              <button class="dashboard-template-button" type="button" data-message-template="event" data-da="📅 Event" data-en="📅 Event">📅 Event</button>
+              <button class="dashboard-template-button" type="button" data-message-template="announcement" data-channel-id="1584020225958084701" data-da="📢 Nyhed" data-en="📢 Announcement">📢 Nyhed</button>
+              <button class="dashboard-template-button" type="button" data-message-template="event" data-channel-id="1584020227883012150" data-da="📅 Event" data-en="📅 Event">📅 Event</button>
               <button class="dashboard-template-button" type="button" data-message-template="update" data-da="🛠️ Opdatering" data-en="🛠️ Update">🛠️ Opdatering</button>
             </div>
             <label><span data-da="Discord-kanal-ID" data-en="Discord channel ID">Discord-kanal-ID</span><input id="discordMessageChannelId" type="text" inputmode="numeric" autocomplete="off" minlength="17" maxlength="20" pattern="[0-9]{17,20}" placeholder="123456789012345678" required></label>
@@ -883,6 +883,8 @@
     let currentSetupPlan = [];
     let currentSetupExisting = [];
     let currentDiscordConfig = null;
+    let defaultMessageChannelId = '';
+    let selectedMessageType = 'custom';
     let currentDiscordGuild = null;
     let pendingReleaseAnnouncement = null;
     const messageTemplates = {
@@ -1201,6 +1203,11 @@
         discordClientId = result.clientId || '';
         discordConnect.disabled = !discordClientId;
         currentDiscordConfig = result.config || null;
+        defaultMessageChannelId = currentDiscordConfig && currentDiscordConfig.channelId || '';
+        selectedMessageType = 'custom';
+        discordMessageChannelId.readOnly = false;
+        discordMessageChannelId.value = defaultMessageChannelId;
+        updateDiscordMessagePreview();
         discordGuildId.value = result.config && result.config.guildId ||
           result.dashboardGuildId || '';
         currentDiscordGuild = result.config ? {
@@ -1307,6 +1314,11 @@
           channelId: discordChannel.value
         });
         currentDiscordConfig = result.config;
+        defaultMessageChannelId = result.config.channelId || '';
+        if (selectedMessageType !== 'announcement' && selectedMessageType !== 'event') {
+          discordMessageChannelId.value = defaultMessageChannelId;
+          updateDiscordMessagePreview();
+        }
         currentDiscordGuild = { id: result.config.guildId, name: result.config.guildName };
         updateDashboardOverview();
         setStatus(discordConfigStatus, currentLanguage === 'en'
@@ -1588,7 +1600,14 @@
     });
     document.getElementById('setupDiscordServer').addEventListener('click', setupDiscordServer);
     document.getElementById('discordConfigForm').addEventListener('submit', saveDiscordConfig);
-    discordChannel.addEventListener('change', () => updateDashboardOverview());
+    discordChannel.addEventListener('change', () => {
+      updateDashboardOverview();
+      if (selectedMessageType !== 'announcement' && selectedMessageType !== 'event') {
+        defaultMessageChannelId = discordChannel.value;
+        discordMessageChannelId.value = defaultMessageChannelId;
+        updateDiscordMessagePreview();
+      }
+    });
     discordMessageChannelId.addEventListener('input', updateDiscordMessagePreview);
     discordMessage.addEventListener('input', () => {
       updateDiscordMessageCount();
@@ -1598,6 +1617,15 @@
       button.addEventListener('click', () => {
         const template = messageTemplates[button.dataset.messageTemplate];
         if (!template) return;
+        selectedMessageType = button.dataset.messageTemplate || 'custom';
+        const fixedChannelId = button.dataset.channelId;
+        if (selectedMessageType === 'announcement' || selectedMessageType === 'event') {
+          discordMessageChannelId.value = fixedChannelId || '';
+          discordMessageChannelId.readOnly = true;
+        } else {
+          discordMessageChannelId.readOnly = false;
+          discordMessageChannelId.value = defaultMessageChannelId;
+        }
         discordMessage.value = template[currentLanguage];
         updateDiscordMessageCount();
         updateDiscordMessagePreview();
@@ -1613,7 +1641,8 @@
       try {
         await invokeBackend('discord-post-message', {
           message,
-          channelId: discordMessageChannelId.value.trim()
+          channelId: discordMessageChannelId.value.trim(),
+          messageType: selectedMessageType
         });
         discordMessage.value = '';
         updateDiscordMessageCount();
