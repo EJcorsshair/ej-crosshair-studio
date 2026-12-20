@@ -493,7 +493,7 @@
   <dialog class="auth-dialog" id="authDialog" aria-labelledby="authTitle">
     <button class="auth-close" id="authClose" type="button" aria-label="Luk" data-da-aria-label="Luk" data-en-aria-label="Close">×</button>
     <h2 id="authTitle" data-da="Log ind med Discord" data-en="Sign in with Discord">Log ind med Discord</h2>
-    <p data-da="Brug din Discord-konto for at hente appen og åbne dashboardet." data-en="Use your Discord account to download the app and open the dashboard.">Brug din Discord-konto for at hente appen og åbne dashboardet.</p>
+    <p data-da="Brug din Discord-konto til at hente appen. Serveradministratorer kan også åbne dashboardet." data-en="Use your Discord account to download the app. Server administrators can also open the dashboard.">Brug din Discord-konto til at hente appen. Serveradministratorer kan også åbne dashboardet.</p>
     <div class="auth-actions">
       <button class="button button-primary" id="discordLogin" type="button" data-da="Fortsæt med Discord" data-en="Continue with Discord">Fortsæt med Discord</button>
     </div>
@@ -503,19 +503,19 @@
   <dialog class="dashboard-dialog" id="dashboardDialog" aria-labelledby="dashboardTitle">
     <button class="auth-close" id="dashboardClose" type="button" aria-label="Luk" data-da-aria-label="Luk" data-en-aria-label="Close">×</button>
     <h2 id="dashboardTitle" data-da="Discord-dashboard" data-en="Discord dashboard">Discord-dashboard</h2>
-    <p data-da="Send beskeder til serveren, og administrer forbindelsen. Kun serveradministratorer kan gemme serverindstillinger." data-en="Send messages to your server and manage the connection. Only server administrators can save server settings.">Send beskeder til serveren, og administrer forbindelsen. Kun serveradministratorer kan gemme serverindstillinger.</p>
+    <p data-da="Kun serverens ejer eller administratorer kan åbne dashboardet, opsætte forbindelsen og sende beskeder." data-en="Only the server owner or administrators can open the dashboard, configure the connection, and send messages.">Kun serverens ejer eller administratorer kan åbne dashboardet, opsætte forbindelsen og sende beskeder.</p>
     <p class="auth-status" id="dashboardStatus" role="status" aria-live="polite"></p>
 
     <section class="dashboard-card" aria-labelledby="discordConfigTitle">
       <h3 id="discordConfigTitle" data-da="Forbind Discord-server" data-en="Connect Discord server">Forbind Discord-server</h3>
-      <p data-da="Tilføj botten til din eksisterende server. Serveren oprettes ikke automatisk. Aktivér Developer Mode i Discord, og kopiér serverens ID." data-en="Add the bot to your existing server. A server is not created automatically. Enable Developer Mode in Discord and copy the server ID.">Tilføj botten til din eksisterende server. Serveren oprettes ikke automatisk. Aktivér Developer Mode i Discord, og kopiér serverens ID.</p>
+      <p data-da="Tilføj botten til din eksisterende server. Discord tillader ikke hjemmesiden at oprette en ny server. Botten kan oprette manglende kanaler efter din bekræftelse, men ændrer eller sletter ikke eksisterende indhold." data-en="Add the bot to your existing server. Discord does not allow the website to create a new server. After your confirmation, the bot can create missing channels but will not change or delete existing content.">Tilføj botten til din eksisterende server. Discord tillader ikke hjemmesiden at oprette en ny server. Botten kan oprette manglende kanaler efter din bekræftelse, men ændrer eller sletter ikke eksisterende indhold.</p>
       <button class="button" id="discordConnect" type="button" disabled data-da="Tilføj bot til server" data-en="Add bot to server">Tilføj bot til server</button>
       <form class="dashboard-form" id="discordConfigForm">
         <label><span data-da="Server-ID" data-en="Server ID">Server-ID</span><input id="discordGuildId" type="text" inputmode="numeric" autocomplete="off" required></label>
         <div class="dashboard-inline">
-          <button class="button" id="loadDiscordOptions" type="button" data-da="Hent roller og kanaler" data-en="Load roles and channels">Hent roller og kanaler</button>
+          <button class="button" id="loadDiscordOptions" type="button" data-da="Hent kanaler" data-en="Load channels">Hent kanaler</button>
+          <button class="button" id="setupDiscordServer" type="button" data-da="Opret grundopsætning" data-en="Create baseline setup">Opret grundopsætning</button>
         </div>
-        <label><span data-da="Rolle, der kræves for at skrive" data-en="Role required to post">Rolle, der kræves for at skrive</span><select id="discordRole" required disabled><option value="" data-da="Vælg rolle" data-en="Select a role">Vælg rolle</option></select></label>
         <label><span data-da="Kanal til beskeder" data-en="Message channel">Kanal til beskeder</span><select id="discordChannel" required disabled><option value="" data-da="Vælg kanal" data-en="Select a channel">Vælg kanal</option></select></label>
         <button class="button button-primary" id="saveDiscordConfig" type="submit" data-da="Gem Discord-opsætning" data-en="Save Discord setup">Gem Discord-opsætning</button>
       </form>
@@ -524,7 +524,7 @@
 
     <section class="dashboard-card" aria-labelledby="discordMessageTitle">
       <h3 id="discordMessageTitle" data-da="Skriv besked" data-en="Write a message">Skriv besked</h3>
-      <p data-da="Beskeden sendes til den valgte kanal. Du skal have den valgte Discord-rolle." data-en="Your message is sent to the selected channel. You must have the selected Discord role.">Beskeden sendes til den valgte kanal. Du skal have den valgte Discord-rolle.</p>
+      <p data-da="Beskeden sendes til den valgte kanal. Kun serverens ejer og administratorer kan sende." data-en="Your message is sent to the selected channel. Only the server owner and administrators can post.">Beskeden sendes til den valgte kanal. Kun serverens ejer og administratorer kan sende.</p>
       <form class="discord-message-form" id="discordMessageForm">
         <label><span data-da="Besked" data-en="Message">Besked</span><textarea id="discordMessage" maxlength="1800" required></textarea></label>
         <button class="button button-primary" id="sendDiscordMessage" type="submit" data-da="Send til Discord" data-en="Send to Discord">Send til Discord</button>
@@ -611,12 +611,13 @@
     const discordLogin = document.getElementById('discordLogin');
     const discordConnect = document.getElementById('discordConnect');
     const discordGuildId = document.getElementById('discordGuildId');
-    const discordRole = document.getElementById('discordRole');
     const discordChannel = document.getElementById('discordChannel');
     const discordMessage = document.getElementById('discordMessage');
     let supabaseClient = null;
     let activeSession = null;
     let discordClientId = '';
+    let dashboardAccess = false;
+    let dashboardAccessUserId = null;
 
     function authConfigured() {
       return window.supabase && SUPABASE_URL.startsWith('https://') &&
@@ -635,11 +636,14 @@
 
     function updateAuthButton() {
       if (!isDiscordSession(activeSession)) activeSession = null;
-      authButton.dataset.da = activeSession ? 'Dashboard' : 'Log ind med Discord';
-      authButton.dataset.en = activeSession ? 'Dashboard' : 'Sign in with Discord';
+      const canOpenDashboard = Boolean(
+        dashboardAccess && activeSession && dashboardAccessUserId === activeSession.user.id
+      );
+      authButton.dataset.da = canOpenDashboard ? 'Dashboard' : 'Log ind med Discord';
+      authButton.dataset.en = canOpenDashboard ? 'Dashboard' : 'Sign in with Discord';
       authButton.textContent = currentLanguage === 'en'
-        ? (activeSession ? 'Dashboard' : 'Sign in with Discord')
-        : (activeSession ? 'Dashboard' : 'Log ind med Discord');
+        ? (canOpenDashboard ? 'Dashboard' : 'Sign in with Discord')
+        : (canOpenDashboard ? 'Dashboard' : 'Log ind med Discord');
     }
 
     function openAuthDialog(message) {
@@ -667,18 +671,49 @@
           console.warn('Could not read the server error response.', parseError);
         }
       }
-      throw new Error(message);
+      const requestError = new Error(message);
+      requestError.status = error.context && error.context.status;
+      throw requestError;
+    }
+
+    async function refreshDashboardAccess(session) {
+      dashboardAccess = false;
+      dashboardAccessUserId = null;
+      updateAuthButton();
+      if (!session) return;
+
+      const userId = session.user.id;
+      try {
+        await invokeBackend('discord-config', {
+          action: 'current',
+          discordAccessToken: session.provider_token || null
+        });
+        if (!activeSession || activeSession.user.id !== userId) return;
+        dashboardAccess = true;
+        dashboardAccessUserId = userId;
+      } catch (error) {
+        if (activeSession && activeSession.user.id === userId) {
+          if (error.status !== 403 || error.message.startsWith('Sign in with Discord again')) {
+            setStatus(authStatus, error.message, true);
+          }
+          console.info('Discord dashboard access is unavailable for this account.', error.message);
+        }
+      }
+      if (activeSession && activeSession.user.id === userId) updateAuthButton();
     }
 
     async function openDashboard() {
-      if (!activeSession) {
+      if (!activeSession || !dashboardAccess || dashboardAccessUserId !== activeSession.user.id) {
         openAuthDialog();
         return;
       }
       dashboardDialog.showModal();
       setStatus(dashboardStatus, currentLanguage === 'en' ? 'Loading Discord settings…' : 'Indlæser Discord-opsætning…', false);
       try {
-        const result = await invokeBackend('discord-config', { action: 'current' });
+        const result = await invokeBackend('discord-config', {
+          action: 'current',
+          discordAccessToken: activeSession.provider_token || null
+        });
         discordClientId = result.clientId || '';
         discordConnect.disabled = !discordClientId;
         if (result.config) {
@@ -694,7 +729,12 @@
         setStatus(dashboardStatus, '', false);
       } catch (error) {
         discordConnect.disabled = true;
-        setStatus(dashboardStatus, error.message, true);
+        dashboardDialog.close();
+        dashboardAccess = false;
+        dashboardAccessUserId = null;
+        updateAuthButton();
+        setStatus(authStatus, error.message, true);
+        openAuthDialog();
       }
     }
 
@@ -719,19 +759,20 @@
         ? 'Enter a valid Discord server ID.'
         : 'Indtast et gyldigt Discord-server-ID.');
       const result = await invokeBackend('discord-config', { action: 'options', guildId });
-      fillSelect(discordRole, result.roles || [], currentLanguage === 'en' ? 'Select a role' : 'Vælg rolle');
       fillSelect(discordChannel, result.channels || [], currentLanguage === 'en' ? 'Select a channel' : 'Vælg kanal');
+      const communityChannel = (result.channels || []).find((channel) => channel.name === 'community');
+      if (communityChannel) discordChannel.value = communityChannel.id;
       setStatus(discordConfigStatus, currentLanguage === 'en'
-        ? 'Choose the required role and message channel.'
-        : 'Vælg den påkrævede rolle og beskedkanal.', false);
+        ? 'Choose the message channel.'
+        : 'Vælg beskedkanalen.', false);
     }
 
     async function saveDiscordConfig(event) {
       event.preventDefault();
-      if (!discordRole.value || !discordChannel.value) {
+      if (!discordChannel.value) {
         setStatus(discordConfigStatus, currentLanguage === 'en'
-          ? 'Load the server options and choose a role and channel.'
-          : 'Hent serverens valgmuligheder, og vælg en rolle og kanal.', true);
+          ? 'Load the server channels and choose a message channel.'
+          : 'Hent serverens kanaler, og vælg en beskedkanal.', true);
         return;
       }
       const button = document.getElementById('saveDiscordConfig');
@@ -740,12 +781,45 @@
         const result = await invokeBackend('discord-config', {
           action: 'save',
           guildId: discordGuildId.value.trim(),
-          roleId: discordRole.value,
           channelId: discordChannel.value
         });
         setStatus(discordConfigStatus, currentLanguage === 'en'
           ? `Saved: ${result.config.roleName} → #${result.config.channelName}`
           : `Gemt: ${result.config.roleName} → #${result.config.channelName}`, false);
+      } catch (error) {
+        setStatus(discordConfigStatus, error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function setupDiscordServer() {
+      const guildId = discordGuildId.value.trim();
+      if (!/^\d{17,20}$/.test(guildId)) {
+        setStatus(discordConfigStatus, currentLanguage === 'en'
+          ? 'Enter a valid Discord server ID.'
+          : 'Indtast et gyldigt Discord-server-ID.', true);
+        return;
+      }
+      const confirmed = window.confirm(currentLanguage === 'en'
+        ? 'Create the missing EJ Crosshair Studio category and channels in this existing server? Existing channels will not be changed or deleted.'
+        : 'Opret den manglende EJ Crosshair Studio-kategori og kanaler på denne eksisterende server? Eksisterende kanaler ændres eller slettes ikke.');
+      if (!confirmed) return;
+
+      const button = document.getElementById('setupDiscordServer');
+      button.disabled = true;
+      try {
+        const result = await invokeBackend('discord-config', {
+          action: 'setup',
+          guildId,
+          confirmed: true
+        });
+        await loadDiscordOptions();
+        const createdCount = (result.created || []).length;
+        const existingCount = (result.existing || []).length;
+        setStatus(discordConfigStatus, currentLanguage === 'en'
+          ? `Server setup complete: ${createdCount} created, ${existingCount} already present. Choose a message channel and save.`
+          : `Serveropsætning færdig: ${createdCount} oprettet, ${existingCount} fandtes allerede. Vælg en beskedkanal, og gem.`, false);
       } catch (error) {
         setStatus(discordConfigStatus, error.message, true);
       } finally {
@@ -760,7 +834,13 @@
       }
       const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
       if (sessionError) throw sessionError;
+      const previousUserId = activeSession && activeSession.user.id;
       activeSession = isDiscordSession(sessionData.session) ? sessionData.session : null;
+      if (!activeSession || activeSession.user.id !== previousUserId) {
+        dashboardAccess = false;
+        dashboardAccessUserId = null;
+        if (activeSession) void refreshDashboardAccess(activeSession);
+      }
       updateAuthButton();
       if (!activeSession) {
         openAuthDialog(currentLanguage === 'en' ? 'Sign in with Discord before downloading.' : 'Log ind med Discord før du downloader.');
@@ -803,7 +883,7 @@
           provider: 'discord',
           options: {
             redirectTo: window.location.origin + window.location.pathname,
-            scopes: 'identify'
+            scopes: 'identify guilds'
           }
         });
         if (error) throw error;
@@ -815,7 +895,7 @@
     });
 
     authButton.addEventListener('click', () => {
-      if (activeSession) openDashboard();
+      if (dashboardAccess && activeSession && dashboardAccessUserId === activeSession.user.id) openDashboard();
       else openAuthDialog();
     });
     document.getElementById('authClose').addEventListener('click', () => authDialog.close());
@@ -830,7 +910,7 @@
       if (!discordClientId) return;
       const installUrl = new URL('https://discord.com/oauth2/authorize');
       installUrl.searchParams.set('client_id', discordClientId);
-      installUrl.searchParams.set('permissions', '3072');
+      installUrl.searchParams.set('permissions', '3088');
       installUrl.searchParams.set('scope', 'bot');
       installUrl.searchParams.set('integration_type', '0');
       window.open(installUrl.toString(), '_blank', 'noopener,noreferrer');
@@ -846,6 +926,7 @@
         button.disabled = false;
       }
     });
+    document.getElementById('setupDiscordServer').addEventListener('click', setupDiscordServer);
     document.getElementById('discordConfigForm').addEventListener('submit', saveDiscordConfig);
     document.getElementById('discordMessageForm').addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -893,11 +974,11 @@
           return;
         }
         activeSession = isDiscordSession(data.session) ? data.session : null;
-        updateAuthButton();
+        void refreshDashboardAccess(activeSession);
       });
       supabaseClient.auth.onAuthStateChange((_event, session) => {
         activeSession = isDiscordSession(session) ? session : null;
-        updateAuthButton();
+        void refreshDashboardAccess(activeSession);
         if (session && authDialog.open) authDialog.close();
       });
     }
