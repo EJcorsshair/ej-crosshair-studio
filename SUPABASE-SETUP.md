@@ -1,6 +1,6 @@
 # Discord login, administrator dashboard, and private downloads
 
-The public site is `https://ejcorsshair.github.io/ej-crosshair-studio/`. Discord login is handled by Supabase Auth and requests only the `identify` scope. The dashboard requires both Discord's **Administrator** permission and role `1584027398230249482` in access server `1583982431084486783`. Managing installer releases additionally requires Developer role `1584032580137783497`. Channel setup, message posting, and release actions are restricted to that same server. These checks run in the Edge Functions. The Discord bot token stays in Supabase secrets and is never sent to the browser.
+The public site is `https://ejcorsshair.github.io/ej-crosshair-studio/`. Discord login is handled by Supabase Auth and requests the `identify` and `guilds.join` scopes so a user can explicitly authorize automatic joining of access server `1583982431084486783`. The dashboard requires both Discord's **Administrator** permission and role `1584027398230249482` in that server. Managing installer releases additionally requires Developer role `1584032580137783497`. Channel setup, message posting, and release actions are restricted to the same server. These checks run in the Edge Functions. The Discord bot token stays in Supabase secrets and is never sent to the browser.
 
 The dashboard button can add the bot to an **existing** Discord server. Discord does not let this static website create a server for you; create the server in Discord first.
 
@@ -21,22 +21,32 @@ The dashboard button can add the bot to an **existing** Discord server. Discord 
    supabase secrets set --project-ref gvrkxzrxgpsuqpxqmkdl DISCORD_CLIENT_ID=YOUR_CLIENT_ID DISCORD_BOT_TOKEN=YOUR_BOT_TOKEN
    ```
 
-3. If using the CLI, sign in and link the project, then deploy `discord-config`, `discord-post-message`, and `discord-release`:
+3. If using the CLI, sign in and link the project:
 
    ```powershell
    supabase login
    supabase link --project-ref gvrkxzrxgpsuqpxqmkdl
+   ```
+
+4. Run `supabase/discord-setup.sql` and `supabase/app-analytics.sql` in the Supabase **SQL Editor** before deploying the analytics function. Run `discord-setup.sql` again when updating an existing installation so the legacy role columns become nullable. The analytics SQL creates a private aggregate table and service-role-only functions used by the login, download, and admin metrics endpoint.
+5. Deploy `discord-config`, `discord-post-message`, `discord-release`, and `app-analytics`:
+
+   ```powershell
    supabase functions deploy discord-config
    supabase functions deploy discord-post-message
    supabase functions deploy discord-release
+   supabase functions deploy app-analytics
    ```
 
-4. Run `supabase/discord-setup.sql` in the Supabase **SQL Editor**. Run it again when updating an existing installation so the legacy role columns become nullable. The tables deny direct access to browser users; only the Edge Functions use the service role.
-5. In **Storage**, keep the `app-downloads` bucket private and upload `EJCrosshairStudio-Setup.exe` to its root. Run `supabase/download-access.sql` to ensure only Discord-authenticated users can request the installer.
+6. In **Storage**, keep the `app-downloads` bucket private and upload `EJCrosshairStudio-Setup.exe` to its root. Run `supabase/download-access.sql` to ensure only Discord-authenticated users can request the installer.
+
+On login, Discord asks the user to approve the `guilds.join` scope. After approval, the backend adds the user to the existing access server; users already in it are left as-is. The bot must be installed in that server with **Create Invite** permission as well as the existing dashboard permissions. Update its install permissions and reauthorize it if it was installed before this permission was added. Existing users must sign out and sign in again once to approve the new OAuth scope. If Discord does not provide a valid authorization or the bot cannot add the member, login still succeeds and the account menu reports that automatic joining was unavailable.
+
+The dashboard usage panel counts unique Discord accounts that have signed in, accounts active in the last 30 days, installer download links issued, and unique downloaders. Counts begin after the analytics SQL and function are deployed. Account IDs are not stored in the metrics table; the backend uses a keyed HMAC to count unique accounts. A generated download link is not proof that the installer finished downloading, was installed, or launched. The website-only repository does not track launches or active usage of the separate Windows application.
 
 ## 3. Connect and configure the server in the website
 
-1. Sign in with Discord. Only members with the Discord **Administrator** permission and role `1584027398230249482` in server `1583982431084486783` can open **Dashboard**. Setup and message posting are restricted to that server. Click **Add bot to server**; the invite is preselected for the access server. Approve View Channels, Send Messages, Manage Channels, Connect, and Speak. Reauthorize an already-installed bot if it needs these new voice permissions.
+1. Sign in with Discord. Only members with the Discord **Administrator** permission and role `1584027398230249482` in server `1583982431084486783` can open **Dashboard**. Setup and message posting are restricted to that server. Click **Add bot to server**; the invite is preselected for the access server. Approve Create Invite, View Channels, Send Messages, Manage Channels, Connect, and Speak. Reauthorize an already-installed bot to add any missing permissions.
 2. The dashboard uses access server `1583982431084486783`; its server ID is fixed.
 3. Load the channel plan and confirm it. The bot creates any missing parts of the 21-channel, five-category layout: the original `welcome`, `announcements`, `community`, and `support` channels; information channels; CS2/VALORANT community and support channels; and three voice rooms. On new channels, everyone can read information channels but only the existing access role can post there; community and support channels are open for posting, and voice channels are open. Existing channels and role-level permissions are never changed. Repeating setup fills in missing items without duplicating or modifying existing content. If Discord rate-limits channel creation, wait and run the setup again to continue safely.
 4. Select a default channel for manual messages and click **Save Discord setup**. The role and administrator requirements are checked server-side for every configuration request.
