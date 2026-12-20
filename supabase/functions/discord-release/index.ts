@@ -4,12 +4,14 @@ import {
   createServiceClient,
   dashboardGuildId,
   discordApi,
+  releaseAnnouncementChannelId,
   errorResponse,
   getDiscordBotToken,
   HttpError,
   jsonResponse,
   requireDashboardDeveloperRole,
 } from "../_shared/discord.ts";
+import type { DiscordChannel } from "../_shared/discord.ts";
 
 type RequestBody = {
   action?: string;
@@ -67,7 +69,7 @@ Deno.serve(async (request) => {
       const service = createServiceClient();
       const { data: config, error } = await service
         .from("discord_server_config")
-        .select("guild_id,channel_id")
+        .select("guild_id")
         .eq("id", 1)
         .maybeSingle();
       if (error) throw new HttpError(500, "Could not load Discord settings.");
@@ -75,11 +77,21 @@ Deno.serve(async (request) => {
       if (config.guild_id !== dashboardGuildId) {
         throw new HttpError(503, "The configured Discord server does not match the dashboard server.");
       }
+      const channels = await discordApi<DiscordChannel[]>(
+        botToken,
+        `/guilds/${dashboardGuildId}/channels`,
+      );
+      const releaseChannel = channels.find((channel) =>
+        channel.id === releaseAnnouncementChannelId && (channel.type === 0 || channel.type === 5)
+      );
+      if (!releaseChannel) {
+        throw new HttpError(503, "The configured release announcement channel is unavailable.");
+      }
 
       const content = language === "en"
         ? `🚀 **EJ Crosshair Studio ${version} is here!**\n\n${notes}\n\nDownload the update: ${websiteUrl}`
         : `🚀 **EJ Crosshair Studio ${version} er klar!**\n\n${notes}\n\nHent opdateringen: ${websiteUrl}`;
-      await discordApi(botToken, `/channels/${config.channel_id}/messages`, {
+      await discordApi(botToken, `/channels/${releaseChannel.id}/messages`, {
         method: "POST",
         body: JSON.stringify({
           content,

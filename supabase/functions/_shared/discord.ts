@@ -140,6 +140,9 @@ type DiscordMember = { roles: string[] };
 export const dashboardGuildId = "1583982431084486783";
 export const dashboardRoleId = "1584027398230249482";
 export const developerRoleId = "1584032580137783497";
+export const releaseAnnouncementChannelId = "1584027188703924306";
+export const newsChannelId = "1584020225958084701";
+export const eventsChannelId = "1584020227883012150";
 
 export function hasAdministratorPermission(permissions: string): boolean {
   return /^\d+$/.test(permissions) && (BigInt(permissions) & 8n) !== 0n;
