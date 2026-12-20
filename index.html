@@ -285,9 +285,9 @@
     .auth-dialog p, .dashboard-dialog > p { margin: 0 0 18px; color: var(--muted); font-size: .9rem; }
     .auth-form, .dashboard-form, .discord-message-form { display: grid; gap: 12px; }
     .auth-form label, .dashboard-form label, .discord-message-form label { display: grid; gap: 6px; color: var(--muted); font-size: .84rem; }
-    .auth-form input, .dashboard-form input, .dashboard-form select, .discord-message-form textarea { width: 100%; min-height: 44px; border: 1px solid var(--line-bright); border-radius: 8px; padding: 0 12px; background: #101013; color: var(--text); }
+    .auth-form input, .dashboard-form input, .dashboard-form select, .discord-message-form input, .discord-message-form textarea { width: 100%; min-height: 44px; border: 1px solid var(--line-bright); border-radius: 8px; padding: 0 12px; background: #101013; color: var(--text); }
     .discord-message-form textarea { min-height: 120px; padding: 11px 12px; resize: vertical; }
-    .auth-form input:focus-visible, .dashboard-form input:focus-visible, .dashboard-form select:focus-visible, .discord-message-form textarea:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 2px; }
+    .auth-form input:focus-visible, .dashboard-form input:focus-visible, .dashboard-form select:focus-visible, .discord-message-form input:focus-visible, .discord-message-form textarea:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 2px; }
     .dashboard-shell { width: min(1180px, 100%); margin: 0 auto; }
     .dashboard-topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); padding-bottom: 20px; }
     .dashboard-topbar > div:first-child { min-width: 0; }
@@ -660,9 +660,9 @@
           <small id="dashboardGuildDetail" data-da="Forbind en eksisterende server" data-en="Connect an existing server">Forbind en eksisterende server</small>
         </article>
         <article class="dashboard-stat">
-          <span class="dashboard-stat-label" data-da="Beskedkanal" data-en="Message channel">Beskedkanal</span>
+          <span class="dashboard-stat-label" data-da="Releasekanal" data-en="Release channel">Releasekanal</span>
           <strong id="dashboardChannelName" data-da="Ikke valgt" data-en="Not selected">Ikke valgt</strong>
-          <small data-da="Destination for beskeder fra dashboardet" data-en="Destination for dashboard messages">Destination for beskeder fra dashboardet</small>
+          <small data-da="Kanal til automatiske udgivelsesbeskeder" data-en="Channel for automatic release announcements">Kanal til automatiske udgivelsesbeskeder</small>
         </article>
         <article class="dashboard-stat">
           <span class="dashboard-stat-label" data-da="Kanalstruktur" data-en="Channel structure">Kanalstruktur</span>
@@ -676,7 +676,7 @@
           <div class="dashboard-card-heading">
             <div>
               <h3 id="discordConfigTitle" data-da="Server og kanaler" data-en="Server and channels">Server og kanaler</h3>
-              <p data-da="Forbind botten, gennemgå kanalplanen, og vælg beskedkanal." data-en="Connect the bot, review the channel plan, and choose a message channel.">Forbind botten, gennemgå kanalplanen, og vælg beskedkanal.</p>
+              <p data-da="Forbind botten, gennemgå kanalplanen, og vælg kanal til automatiske udgivelser." data-en="Connect the bot, review the channel plan, and choose a channel for automatic releases.">Forbind botten, gennemgå kanalplanen, og vælg kanal til automatiske udgivelser.</p>
             </div>
             <span class="dashboard-card-chip" data-da="Opsætning" data-en="Setup">Opsætning</span>
           </div>
@@ -688,7 +688,7 @@
               <button class="button" id="loadDiscordOptions" type="button" data-da="Hent kanaler" data-en="Load channels">Hent kanaler</button>
               <button class="button" id="setupDiscordServer" type="button" data-da="Opret professionel opsætning" data-en="Create professional setup">Opret professionel opsætning</button>
             </div>
-            <label><span data-da="Kanal til dashboard-beskeder" data-en="Dashboard message channel">Kanal til dashboard-beskeder</span><select id="discordChannel" required disabled><option value="" data-da="Vælg kanal" data-en="Select a channel">Vælg kanal</option></select></label>
+            <label><span data-da="Kanal til automatiske udgivelsesbeskeder" data-en="Automatic release announcement channel">Kanal til automatiske udgivelsesbeskeder</span><select id="discordChannel" required disabled><option value="" data-da="Vælg kanal" data-en="Select a channel">Vælg kanal</option></select></label>
             <button class="button button-primary" id="saveDiscordConfig" type="submit" data-da="Gem serveropsætning" data-en="Save server setup">Gem serveropsætning</button>
           </form>
 
@@ -709,7 +709,7 @@
           <div class="dashboard-card-heading">
             <div>
               <h3 id="discordMessageTitle" data-da="Send en besked" data-en="Send a message">Send en besked</h3>
-              <p data-da="Skriv en opdatering direkte til den valgte Discord-kanal." data-en="Post an update directly to the selected Discord channel.">Skriv en opdatering direkte til den valgte Discord-kanal.</p>
+              <p data-da="Skriv en opdatering, og angiv ID'et på tekstkanalen, hvor den skal sendes." data-en="Write an update and enter the ID of the text channel where it should be sent.">Skriv en opdatering, og angiv ID'et på tekstkanalen, hvor den skal sendes.</p>
             </div>
             <span class="dashboard-card-chip" data-da="Kun administratorer" data-en="Admins only">Kun administratorer</span>
           </div>
@@ -720,10 +720,12 @@
               <button class="dashboard-template-button" type="button" data-message-template="event" data-da="📅 Event" data-en="📅 Event">📅 Event</button>
               <button class="dashboard-template-button" type="button" data-message-template="update" data-da="🛠️ Opdatering" data-en="🛠️ Update">🛠️ Opdatering</button>
             </div>
+            <label><span data-da="Discord-kanal-ID" data-en="Discord channel ID">Discord-kanal-ID</span><input id="discordMessageChannelId" type="text" inputmode="numeric" autocomplete="off" minlength="17" maxlength="20" pattern="[0-9]{17,20}" placeholder="123456789012345678" required></label>
             <label><span data-da="Besked" data-en="Message">Besked</span><textarea id="discordMessage" maxlength="1800" required></textarea></label>
             <div class="dashboard-message-count" id="discordMessageCount" aria-live="polite">0 / 1800</div>
             <button class="button button-primary" id="sendDiscordMessage" type="submit" data-da="Send til Discord" data-en="Send to Discord">Send til Discord</button>
           </form>
+          <p class="dashboard-setup-note" data-da="Find kanal-ID'et ved at slå Udviklertilstand til i Discord og vælge Kopiér kanal-ID. Kun tekst- og announcement-kanaler på adgangsserveren accepteres." data-en="To find the channel ID, enable Developer Mode in Discord and choose Copy Channel ID. Only text and announcement channels in the access server are accepted.">Find kanal-ID'et ved at slå Udviklertilstand til i Discord og vælge Kopiér kanal-ID. Kun tekst- og announcement-kanaler på adgangsserveren accepteres.</p>
           <div class="dashboard-message-preview" aria-label="Discord message preview" data-da-aria-label="Forhåndsvisning af Discord-besked" data-en-aria-label="Discord message preview">
             <div class="dashboard-preview-heading">
               <span class="dashboard-preview-avatar" aria-hidden="true">EJ</span>
@@ -736,7 +738,7 @@
             <p class="dashboard-preview-text" id="dashboardMessagePreviewText">Din besked vises her, mens du skriver.</p>
           </div>
           <p class="auth-status" id="discordMessageStatus" role="status" aria-live="polite"></p>
-          <p class="dashboard-setup-note" data-da="Beskeder sendes kun til den gemte kanal. Discord-mentions er deaktiveret for at undgå utilsigtede ping." data-en="Messages go only to the saved channel. Discord mentions are disabled to prevent accidental pings.">Beskeder sendes kun til den gemte kanal. Discord-mentions er deaktiveret for at undgå utilsigtede ping.</p>
+          <p class="dashboard-setup-note" data-da="Manuelle beskeder sendes til det indtastede kanal-ID. Discord-mentions er deaktiveret for at undgå utilsigtede ping." data-en="Manual messages go to the entered channel ID. Discord mentions are disabled to prevent accidental pings.">Manuelle beskeder sendes til det indtastede kanal-ID. Discord-mentions er deaktiveret for at undgå utilsigtede ping.</p>
         </section>
 
         <section class="dashboard-card dashboard-release-card" id="releaseManagementCard" aria-labelledby="releaseManagementTitle" hidden>
@@ -856,6 +858,7 @@
     const discordGuildId = document.getElementById('discordGuildId');
     const discordChannel = document.getElementById('discordChannel');
     const discordMessage = document.getElementById('discordMessage');
+    const discordMessageChannelId = document.getElementById('discordMessageChannelId');
     const discordMessageCount = document.getElementById('discordMessageCount');
     const dashboardGuildNameElement = document.getElementById('dashboardGuildName');
     const dashboardGuildDetail = document.getElementById('dashboardGuildDetail');
@@ -1025,14 +1028,13 @@
     }
 
     function updateDiscordMessagePreview() {
-      const selectedOption = discordChannel.options[discordChannel.selectedIndex];
-      const channelName = selectedOption && selectedOption.value
-        ? `#${selectedOption.textContent}`
-        : currentDiscordConfig && currentDiscordConfig.channelName
-          ? `#${currentDiscordConfig.channelName}`
-          : '';
-      dashboardPreviewChannel.textContent = channelName ||
-        (currentLanguage === 'en' ? 'No channel selected' : 'Ingen kanal valgt');
+      const channelId = discordMessageChannelId.value.trim();
+      const channelOption = Array.from(discordChannel.options).find((option) => option.value === channelId);
+      dashboardPreviewChannel.textContent = channelOption
+        ? `#${channelOption.textContent}`
+        : channelId
+          ? `${currentLanguage === 'en' ? 'Channel ID' : 'Kanal-ID'}: ${channelId}`
+          : (currentLanguage === 'en' ? 'Enter a channel ID' : 'Indtast et kanal-ID');
       dashboardMessagePreviewText.textContent = discordMessage.value.trim() ||
         (currentLanguage === 'en' ? 'Your message preview will appear here.' : 'Din besked vises her, mens du skriver.');
     }
@@ -1587,6 +1589,7 @@
     document.getElementById('setupDiscordServer').addEventListener('click', setupDiscordServer);
     document.getElementById('discordConfigForm').addEventListener('submit', saveDiscordConfig);
     discordChannel.addEventListener('change', () => updateDashboardOverview());
+    discordMessageChannelId.addEventListener('input', updateDiscordMessagePreview);
     discordMessage.addEventListener('input', () => {
       updateDiscordMessageCount();
       updateDiscordMessagePreview();
@@ -1608,7 +1611,10 @@
       if (!message) return;
       button.disabled = true;
       try {
-        await invokeBackend('discord-post-message', { message });
+        await invokeBackend('discord-post-message', {
+          message,
+          channelId: discordMessageChannelId.value.trim()
+        });
         discordMessage.value = '';
         updateDiscordMessageCount();
         updateDiscordMessagePreview();
