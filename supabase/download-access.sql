@@ -7,4 +7,5 @@ to authenticated
 using (
   bucket_id = 'app-downloads'
   and name = 'EJCrosshairStudio-Setup.exe'
+  and (auth.jwt() -> 'app_metadata' ->> 'provider') = 'discord'
 );
