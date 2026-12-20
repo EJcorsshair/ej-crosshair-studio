@@ -629,10 +629,10 @@
             </div>
             <span class="dashboard-card-chip" data-da="Opsætning" data-en="Setup">Opsætning</span>
           </div>
-          <p data-da="Tilføj botten til din eksisterende server. Discord kan ikke oprette en ny server for dig. Efter din bekræftelse oprettes kun manglende kategorier og kanaler; eksisterende indhold flyttes, ændres eller slettes ikke." data-en="Add the bot to your existing server. Discord cannot create a new server for you. After your confirmation, only missing categories and channels are created; existing content is never moved, changed, or deleted.">Tilføj botten til din eksisterende server. Discord kan ikke oprette en ny server for dig. Efter din bekræftelse oprettes kun manglende kategorier og kanaler; eksisterende indhold flyttes, ændres eller slettes ikke.</p>
+          <p data-da="Tilføj botten til adgangsserveren. Nye informationskanaler bliver skrivebeskyttede for alle undtagen den eksisterende rang; community- og supportkanaler er åbne for beskeder, og talekanaler er åbne. Eksisterende kanaler og rangens øvrige tilladelser ændres ikke." data-en="Add the bot to the access server. New information channels are read-only for everyone except the existing role; community and support channels allow messages, and voice channels are open. Existing channels and the role’s other permissions are unchanged.">Tilføj botten til adgangsserveren. Nye informationskanaler bliver skrivebeskyttede for alle undtagen den eksisterende rang; community- og supportkanaler er åbne for beskeder, og talekanaler er åbne. Eksisterende kanaler og rangens øvrige tilladelser ændres ikke.</p>
           <button class="button" id="discordConnect" type="button" disabled data-da="Tilføj bot til server" data-en="Add bot to server">Tilføj bot til server</button>
           <form class="dashboard-form" id="discordConfigForm">
-            <label><span data-da="Server-ID" data-en="Server ID">Server-ID</span><input id="discordGuildId" type="text" inputmode="numeric" autocomplete="off" required></label>
+            <label><span data-da="Adgangsserver-ID" data-en="Access server ID">Adgangsserver-ID</span><input id="discordGuildId" type="text" inputmode="numeric" autocomplete="off" required readonly></label>
             <div class="dashboard-inline">
               <button class="button" id="loadDiscordOptions" type="button" data-da="Hent kanaler" data-en="Load channels">Hent kanaler</button>
               <button class="button" id="setupDiscordServer" type="button" data-da="Opret professionel opsætning" data-en="Create professional setup">Opret professionel opsætning</button>
@@ -743,7 +743,7 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_PneImS62DSsTMuYjXHSHNA_pjUSxRvU';
     const DOWNLOAD_BUCKET = 'app-downloads';
     const DOWNLOAD_OBJECT = 'EJCrosshairStudio-Setup.exe';
-    const SETUP_PLAN_VERSION = 2;
+    const SETUP_PLAN_VERSION = 3;
     const isDashboardPage = new URLSearchParams(window.location.search).get('page') === 'dashboard';
     document.documentElement.classList.toggle('dashboard-page-mode', isDashboardPage);
     const authDialog = document.getElementById('authDialog');
@@ -1068,6 +1068,8 @@
         discordClientId = result.clientId || '';
         discordConnect.disabled = !discordClientId;
         currentDiscordConfig = result.config || null;
+        discordGuildId.value = result.config && result.config.guildId ||
+          result.dashboardGuildId || '';
         currentDiscordGuild = result.config ? {
           id: result.config.guildId,
           name: result.config.guildName,
@@ -1203,8 +1205,8 @@
         }
         const planConfirmation = getSetupPlanConfirmation();
         const confirmed = window.confirm(currentLanguage === 'en'
-          ? `Set up ${options.guild.name} with this professional structure?\n\n${planConfirmation}\n\nOnly missing categories and channels will be created. Existing content will not be moved, changed, or deleted.`
-          : `Opret denne professionelle opsætning på ${options.guild.name}?\n\n${planConfirmation}\n\nKun manglende kategorier og kanaler oprettes. Eksisterende indhold flyttes, ændres eller slettes ikke.`);
+          ? `Set up ${options.guild.name} with this professional structure?\n\n${planConfirmation}\n\nOnly missing categories and channels will be created. Everyone can read information channels but only the existing access role can post there; community and support channels are open for posting, and voice channels are open. Existing channels and role permissions will not be changed.`
+          : `Opret denne professionelle opsætning på ${options.guild.name}?\n\n${planConfirmation}\n\nKun manglende kategorier og kanaler oprettes. Alle kan læse informationskanaler, men kun den eksisterende adgangsrang kan skrive dér; community- og supportkanaler er åbne for beskeder, og talekanaler er åbne. Eksisterende kanaler og rangens tilladelser ændres ikke.`);
         if (!confirmed) return;
 
         const result = await invokeBackend('discord-config', {
@@ -1353,7 +1355,9 @@
       if (!discordClientId) return;
       const installUrl = new URL('https://discord.com/oauth2/authorize');
       installUrl.searchParams.set('client_id', discordClientId);
-      installUrl.searchParams.set('permissions', '3088');
+      installUrl.searchParams.set('permissions', '3148816');
+      installUrl.searchParams.set('guild_id', '1583982431084486783');
+      installUrl.searchParams.set('disable_guild_select', 'true');
       installUrl.searchParams.set('scope', 'bot');
       installUrl.searchParams.set('integration_type', '0');
       window.open(installUrl.toString(), '_blank', 'noopener,noreferrer');
