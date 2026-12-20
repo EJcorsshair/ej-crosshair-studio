@@ -137,52 +137,18 @@ export type DiscordChannel = {
 type DiscordGuild = { id: string; name: string; owner_id: string };
 type DiscordMember = { roles: string[] };
 
+export const dashboardGuildId = "1583982431084486783";
+const dashboardRoleId = "1584027398230249482";
+
 export function hasAdministratorPermission(permissions: string): boolean {
   return /^\d+$/.test(permissions) && (BigInt(permissions) & 8n) !== 0n;
 }
 
-export async function requireAnyGuildAdmin(
-  accessToken: unknown,
-  discordUserId: string,
-) {
-  if (typeof accessToken !== "string" || !accessToken) {
-    throw new HttpError(403, "Sign in with Discord again to verify server administrator access.");
-  }
-
-  const headers = { Authorization: `Bearer ${accessToken}` };
-  const [userResponse, guildsResponse] = await Promise.all([
-    fetch("https://discord.com/api/v10/users/@me", { headers }),
-    fetch("https://discord.com/api/v10/users/@me/guilds", { headers }),
-  ]);
-  if (userResponse.status === 401 || guildsResponse.status === 401) {
-    throw new HttpError(401, "Sign in with Discord again to verify server administrator access.");
-  }
-  if (!userResponse.ok || !guildsResponse.ok) {
-    throw new HttpError(502, "Could not verify Discord server administrator access.");
-  }
-
-  const user = await userResponse.json() as { id?: string };
-  const guilds = await guildsResponse.json() as Array<{
-    owner?: boolean;
-    permissions?: string;
-  }>;
-  if (user.id !== discordUserId) {
-    throw new HttpError(403, "Your Discord account could not be verified.");
-  }
-  const isAdmin = guilds.some((guild) =>
-    guild.owner === true ||
-    (typeof guild.permissions === "string" &&
-      hasAdministratorPermission(guild.permissions))
-  );
-  if (!isAdmin) {
-    throw new HttpError(403, "Only a server owner or administrator can access the dashboard.");
-  }
-}
-
-export async function requireGuildAdmin(
+async function requireGuildAdmin(
   botToken: string,
   guildId: string,
   discordUserId: string,
+  requiredRoleId?: string,
 ) {
   const [guild, member, roles] = await Promise.all([
     discordApi<DiscordGuild>(botToken, `/guilds/${guildId}`),
@@ -190,15 +156,41 @@ export async function requireGuildAdmin(
     discordApi<DiscordRole[]>(botToken, `/guilds/${guildId}/roles`),
   ]);
 
+  if (requiredRoleId) {
+    if (!roles.some((role) => role.id === requiredRoleId)) {
+      throw new HttpError(503, "The required dashboard role is not present in its Discord server.");
+    }
+    if (!member.roles.includes(requiredRoleId)) {
+      throw new HttpError(403, "You need the required Discord role to access the dashboard.");
+    }
+  }
+
   if (guild.owner_id === discordUserId) return { guild, roles };
   const memberRoleIds = new Set([guildId, ...member.roles]);
   const isAdmin = roles.some((role) =>
     memberRoleIds.has(role.id) && hasAdministratorPermission(role.permissions)
   );
   if (!isAdmin) {
-    throw new HttpError(403, "Only a server owner or administrator can configure Discord.");
+    throw new HttpError(403, requiredRoleId
+      ? "Only server administrators with the required Discord role can access the dashboard."
+      : "Only a server owner or administrator can configure Discord.");
   }
   return { guild, roles };
+}
+
+export async function requireDashboardAccess(
+  botToken: string,
+  targetGuildId: string,
+  discordUserId: string,
+) {
+  const accessGuild = await requireGuildAdmin(
+    botToken,
+    dashboardGuildId,
+    discordUserId,
+    dashboardRoleId,
+  );
+  if (targetGuildId === dashboardGuildId) return accessGuild;
+  return requireGuildAdmin(botToken, targetGuildId, discordUserId);
 }
 
 export function errorResponse(error: unknown): Response {
