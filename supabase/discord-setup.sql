@@ -10,6 +10,9 @@ create table if not exists public.discord_server_config (
   updated_by text not null
 );
 
+alter table public.discord_server_config alter column role_id drop not null;
+alter table public.discord_server_config alter column role_name drop not null;
+
 alter table public.discord_server_config enable row level security;
 revoke all on table public.discord_server_config from anon, authenticated;
 grant all on table public.discord_server_config to service_role;

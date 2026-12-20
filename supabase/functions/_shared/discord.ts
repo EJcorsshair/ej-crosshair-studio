@@ -131,10 +131,53 @@ export type DiscordChannel = {
   id: string;
   name: string;
   type: number;
+  parent_id?: string | null;
 };
 
 type DiscordGuild = { id: string; name: string; owner_id: string };
 type DiscordMember = { roles: string[] };
+
+export function hasAdministratorPermission(permissions: string): boolean {
+  return /^\d+$/.test(permissions) && (BigInt(permissions) & 8n) !== 0n;
+}
+
+export async function requireAnyGuildAdmin(
+  accessToken: unknown,
+  discordUserId: string,
+) {
+  if (typeof accessToken !== "string" || !accessToken) {
+    throw new HttpError(403, "Sign in with Discord again to verify server administrator access.");
+  }
+
+  const headers = { Authorization: `Bearer ${accessToken}` };
+  const [userResponse, guildsResponse] = await Promise.all([
+    fetch("https://discord.com/api/v10/users/@me", { headers }),
+    fetch("https://discord.com/api/v10/users/@me/guilds", { headers }),
+  ]);
+  if (userResponse.status === 401 || guildsResponse.status === 401) {
+    throw new HttpError(401, "Sign in with Discord again to verify server administrator access.");
+  }
+  if (!userResponse.ok || !guildsResponse.ok) {
+    throw new HttpError(502, "Could not verify Discord server administrator access.");
+  }
+
+  const user = await userResponse.json() as { id?: string };
+  const guilds = await guildsResponse.json() as Array<{
+    owner?: boolean;
+    permissions?: string;
+  }>;
+  if (user.id !== discordUserId) {
+    throw new HttpError(403, "Your Discord account could not be verified.");
+  }
+  const isAdmin = guilds.some((guild) =>
+    guild.owner === true ||
+    (typeof guild.permissions === "string" &&
+      hasAdministratorPermission(guild.permissions))
+  );
+  if (!isAdmin) {
+    throw new HttpError(403, "Only a server owner or administrator can access the dashboard.");
+  }
+}
 
 export async function requireGuildAdmin(
   botToken: string,
@@ -149,12 +192,12 @@ export async function requireGuildAdmin(
 
   if (guild.owner_id === discordUserId) return { guild, roles };
   const memberRoleIds = new Set([guildId, ...member.roles]);
-  const permissions = roles.reduce((total, role) => {
-    if (!memberRoleIds.has(role.id)) return total;
-    return total | BigInt(role.permissions);
-  }, 0n);
-  const canManage = (permissions & (8n | 32n)) !== 0n;
-  if (!canManage) throw new HttpError(403, "Only a server owner or administrator can configure Discord.");
+  const isAdmin = roles.some((role) =>
+    memberRoleIds.has(role.id) && hasAdministratorPermission(role.permissions)
+  );
+  if (!isAdmin) {
+    throw new HttpError(403, "Only a server owner or administrator can configure Discord.");
+  }
   return { guild, roles };
 }
 
@@ -165,7 +208,7 @@ export function errorResponse(error: unknown): Response {
       return jsonResponse({ error: "The Discord bot credentials are invalid." }, 503);
     }
     if (error.status === 403) {
-      return jsonResponse({ error: "The bot cannot access that server. Check that it has been added and has permission to view channels." }, 403);
+      return jsonResponse({ error: "The bot cannot access that server or perform this action. Check that it has View Channels, Send Messages, and Manage Channels permissions." }, 403);
     }
     if (error.status === 404) {
       return jsonResponse({ error: "The bot could not find that server or member. Check the server ID and make sure the bot is installed." }, 404);
