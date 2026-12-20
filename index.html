@@ -580,7 +580,7 @@
   <dialog class="auth-dialog" id="authDialog" aria-labelledby="authTitle">
     <button class="auth-close" id="authClose" type="button" aria-label="Luk" data-da-aria-label="Luk" data-en-aria-label="Close">×</button>
     <h2 id="authTitle" data-da="Log ind med Discord" data-en="Sign in with Discord">Log ind med Discord</h2>
-    <p data-da="Brug din Discord-konto til at hente appen. Serveradministratorer kan også åbne dashboardet." data-en="Use your Discord account to download the app. Server administrators can also open the dashboard.">Brug din Discord-konto til at hente appen. Serveradministratorer kan også åbne dashboardet.</p>
+    <p data-da="Brug din Discord-konto til at hente appen. Administratorer med den særlige Discord-rang kan også åbne dashboardet." data-en="Use your Discord account to download the app. Administrators with the required Discord role can also open the dashboard.">Brug din Discord-konto til at hente appen. Administratorer med den særlige Discord-rang kan også åbne dashboardet.</p>
     <div class="auth-actions">
       <button class="button button-primary" id="discordLogin" type="button" data-da="Fortsæt med Discord" data-en="Continue with Discord">Fortsæt med Discord</button>
     </div>
@@ -596,7 +596,7 @@
           <p data-da="Administrér serveropsætning, kanaler og beskeder fra ét samlet panel." data-en="Manage server setup, channels, and messages from one professional control panel.">Administrér serveropsætning, kanaler og beskeder fra ét samlet panel.</p>
         </div>
         <div class="dashboard-header-actions">
-          <span class="dashboard-admin-badge" data-da="Administrator bekræftet" data-en="Administrator verified">Administrator bekræftet</span>
+          <span class="dashboard-admin-badge" data-da="Rang og admin bekræftet" data-en="Role and admin verified">Rang og admin bekræftet</span>
           <button class="auth-close dashboard-close" id="dashboardClose" type="button" aria-label="Luk" data-da-aria-label="Luk" data-en-aria-label="Close">×</button>
         </div>
       </header>
@@ -1027,10 +1027,7 @@
 
       const userId = session.user.id;
       try {
-        await invokeBackend('discord-config', {
-          action: 'current',
-          discordAccessToken: session.provider_token || null
-        });
+        await invokeBackend('discord-config', { action: 'current' });
         if (!activeSession || activeSession.user.id !== userId) return;
         dashboardAccess = true;
         dashboardAccessUserId = userId;
@@ -1067,10 +1064,7 @@
       dashboardDialog.showModal();
       setStatus(dashboardStatus, currentLanguage === 'en' ? 'Loading Discord settings…' : 'Indlæser Discord-opsætning…', false);
       try {
-        const result = await invokeBackend('discord-config', {
-          action: 'current',
-          discordAccessToken: activeSession.provider_token || null
-        });
+        const result = await invokeBackend('discord-config', { action: 'current' });
         discordClientId = result.clientId || '';
         discordConnect.disabled = !discordClientId;
         currentDiscordConfig = result.config || null;
@@ -1298,7 +1292,7 @@
           provider: 'discord',
           options: {
             redirectTo: window.location.origin + window.location.pathname,
-            scopes: 'identify guilds'
+            scopes: 'identify'
           }
         });
         if (error) throw error;

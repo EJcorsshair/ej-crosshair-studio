@@ -7,7 +7,7 @@ import {
   HttpError,
   jsonResponse,
   corsHeaders,
-  requireGuildAdmin,
+  requireDashboardAccess,
 } from "../_shared/discord.ts";
 
 type RequestBody = { message?: string };
@@ -38,7 +38,7 @@ Deno.serve(async (request) => {
     if (!config) throw new HttpError(503, "The Discord server has not been configured yet.");
 
     const botToken = getDiscordBotToken();
-    await requireGuildAdmin(botToken, config.guild_id, discordUserId);
+    await requireDashboardAccess(botToken, config.guild_id, discordUserId);
 
     const { data: rateLimitClaimed, error: rateLimitError } = await service.rpc(
       "claim_discord_post",

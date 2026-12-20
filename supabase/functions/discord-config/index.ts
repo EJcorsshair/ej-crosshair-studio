@@ -8,8 +8,8 @@ import {
   getDiscordBotToken,
   HttpError,
   jsonResponse,
-  requireGuildAdmin,
-  requireAnyGuildAdmin,
+  requireDashboardAccess,
+  dashboardGuildId,
 } from "../_shared/discord.ts";
 import type { DiscordChannel } from "../_shared/discord.ts";
 
@@ -18,7 +18,6 @@ type RequestBody = {
   guildId?: string;
   channelId?: string;
   confirmed?: boolean;
-  discordAccessToken?: unknown;
 };
 
 const isSnowflake = (value: string | undefined): value is string =>
@@ -102,10 +101,11 @@ Deno.serve(async (request) => {
         .eq("id", 1)
         .maybeSingle();
       if (error) throw new HttpError(500, "Could not load Discord settings.");
+      const botToken = getDiscordBotToken();
       if (data) {
-        await requireGuildAdmin(getDiscordBotToken(), data.guild_id, discordUserId);
+        await requireDashboardAccess(botToken, data.guild_id, discordUserId);
       } else {
-        await requireAnyGuildAdmin(body.discordAccessToken, discordUserId);
+        await requireDashboardAccess(botToken, dashboardGuildId, discordUserId);
       }
       return jsonResponse({
         clientId: Deno.env.get("DISCORD_CLIENT_ID") || "",
@@ -121,7 +121,7 @@ Deno.serve(async (request) => {
 
     if (!isSnowflake(body.guildId)) throw new HttpError(400, "Enter a valid Discord server ID.");
     const botToken = getDiscordBotToken();
-    const { guild } = await requireGuildAdmin(botToken, body.guildId, discordUserId);
+    const { guild } = await requireDashboardAccess(botToken, body.guildId, discordUserId);
     const channels = await discordApi<DiscordChannel[]>(botToken, `/guilds/${body.guildId}/channels`);
 
     if (body.action === "options") {
