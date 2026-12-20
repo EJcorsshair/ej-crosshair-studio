@@ -3,3 +3,6 @@ verify_jwt = true
 
 [functions.discord-post-message]
 verify_jwt = true
+
+[functions.discord-release]
+verify_jwt = true

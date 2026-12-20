@@ -298,13 +298,30 @@
     .dashboard-admin-badge { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #38c99055; border-radius: 999px; padding: 8px 11px; background: #38c99012; color: #7de0b4; font-size: .72rem; font-weight: 700; white-space: nowrap; }
     .dashboard-admin-badge::before { width: 7px; height: 7px; border-radius: 50%; background: #45d49b; box-shadow: 0 0 10px #45d49b88; content: ""; }
     .dashboard-close { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid var(--line-bright); border-radius: 10px; background: #151518; }
+    .dashboard-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(250px, .85fr); align-items: center; gap: 20px; overflow: hidden; margin: 18px 0 14px; border: 1px solid #ff465533; border-radius: 16px; padding: 20px; background: radial-gradient(ellipse at 12% 0, #ff46551c, transparent 56%), linear-gradient(120deg, #191518, #121214 72%); }
+    .dashboard-hero::after { position: absolute; top: -54px; right: 28%; width: 150px; height: 150px; border: 1px solid #ff46551c; border-radius: 50%; box-shadow: 0 0 0 22px #ff465508, 0 0 0 44px #ff465505; content: ""; pointer-events: none; }
+    .dashboard-hero-copy, .dashboard-quick-actions { position: relative; z-index: 1; }
+    .dashboard-hero-label { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 6px; color: #ff9ca4; font-size: .65rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+    .dashboard-hero-label::before { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px #ff4655aa; content: ""; }
+    .dashboard-hero h3 { margin: 0 0 4px; font-size: clamp(1.1rem, 2.4vw, 1.45rem); letter-spacing: -.025em; }
+    .dashboard-hero p { max-width: 500px; margin: 0; color: var(--muted); font-size: .8rem; }
+    .dashboard-quick-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .dashboard-quick-link { display: flex; min-height: 48px; align-items: center; gap: 8px; border: 1px solid var(--line-bright); border-radius: 10px; padding: 9px 11px; background: #101013b8; color: #e8e8ed; font-size: .74rem; font-weight: 650; transition: border-color .18s ease, transform .18s ease, background .18s ease; }
+    .dashboard-quick-link:hover { transform: translateY(-2px); border-color: #ff7983aa; background: #21181b; }
+    .dashboard-quick-link span:first-child { color: var(--accent-light); font-size: .64rem; font-weight: 750; }
+    .dashboard-quick-link span:last-child { margin-left: auto; color: #898994; font-size: 1rem; }
+    .dashboard-quick-link:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 3px; }
     .dashboard-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
-    .dashboard-stat { min-width: 0; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: linear-gradient(145deg, #19191d, #121214); }
+    .dashboard-stat { min-width: 0; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: linear-gradient(145deg, #19191d, #121214); transition: transform .18s ease, border-color .18s ease; }
+    .dashboard-stat:hover { transform: translateY(-2px); border-color: #ffffff2a; }
     .dashboard-stat-label { display: block; margin-bottom: 8px; color: var(--muted); font-size: .72rem; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; }
     .dashboard-stat strong { display: block; overflow: hidden; color: var(--text); font-size: .98rem; text-overflow: ellipsis; white-space: nowrap; }
     .dashboard-stat small { display: block; margin-top: 5px; color: #82828d; font-size: .75rem; }
     .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr); align-items: start; gap: 16px; }
-    .dashboard-card { display: grid; gap: 12px; min-width: 0; margin: 0; border: 1px solid var(--line); border-radius: 14px; padding: 18px; background: linear-gradient(145deg, #151518, #101013); }
+    .dashboard-card { display: grid; gap: 12px; min-width: 0; margin: 0; border: 1px solid var(--line); border-radius: 14px; padding: 18px; background: linear-gradient(145deg, #151518, #101013); transition: border-color .18s ease, box-shadow .18s ease; }
+    .dashboard-card:target { border-color: #ff465577; box-shadow: 0 0 0 3px #ff465510; }
+    .dashboard-card[hidden] { display: none !important; }
+    .dashboard-release-card { grid-column: 1 / -1; }
     .dashboard-card h3 { margin: 0; font-size: 1rem; }
     .dashboard-card p { margin: 0; color: var(--muted); font-size: .84rem; }
     .dashboard-card-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
@@ -330,6 +347,23 @@
     .dashboard-message-count { display: flex; justify-content: flex-end; color: #85858f; font-size: .74rem; }
     .dashboard-message-count[data-limit="true"] { color: #ff8b93; }
     .dashboard-setup-note { border-left: 2px solid var(--accent); padding-left: 11px; color: #a4a4ae !important; font-size: .76rem !important; line-height: 1.5; }
+    .dashboard-template-heading { margin: 0 0 -5px; color: #b6b6c0; font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .dashboard-message-templates { display: flex; flex-wrap: wrap; gap: 7px; }
+    .dashboard-template-button { min-height: 31px; border: 1px solid var(--line-bright); border-radius: 999px; padding: 4px 10px; background: #ffffff06; color: #c9c9d1; font-size: .7rem; font-weight: 600; cursor: pointer; transition: border-color .18s ease, background .18s ease, color .18s ease; }
+    .dashboard-template-button:hover { border-color: #ff798399; background: #ff465510; color: #fff; }
+    .dashboard-message-preview { display: grid; gap: 10px; border: 1px solid #5865f233; border-left: 3px solid #5865f2; border-radius: 10px; padding: 13px; background: linear-gradient(135deg, #5865f20c, #111114 62%); }
+    .dashboard-preview-heading { display: flex; align-items: center; gap: 9px; }
+    .dashboard-preview-avatar { display: grid; width: 32px; height: 32px; flex: 0 0 auto; place-items: center; border: 1px solid #ff798355; border-radius: 10px; background: linear-gradient(145deg, #ff465533, #20171a); color: #ffb0b6; font-size: .65rem; font-weight: 800; }
+    .dashboard-preview-meta { display: grid; min-width: 0; gap: 1px; }
+    .dashboard-preview-meta strong { color: #f0f0f4; font-size: .73rem; }
+    .dashboard-preview-channel { overflow: hidden; color: #9c9ca8; font-size: .65rem; text-overflow: ellipsis; white-space: nowrap; }
+    .dashboard-preview-tag { margin-left: auto; border: 1px solid #ffffff14; border-radius: 999px; padding: 3px 7px; color: #888894; font-size: .58rem; font-weight: 700; letter-spacing: .05em; }
+    .dashboard-preview-text { min-height: 1.5em; margin: 0 !important; color: #d7d7de !important; font-size: .77rem !important; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .dashboard-release-fields { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: 12px; }
+    .dashboard-release-form textarea { width: 100%; min-height: 92px; border: 1px solid var(--line-bright); border-radius: 8px; padding: 11px 12px; background: #101013; color: var(--text); resize: vertical; }
+    .dashboard-release-form textarea:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 2px; }
+    .dashboard-release-note { border-left: 2px solid #5865f2; padding-left: 11px; color: #a4a4ae !important; font-size: .76rem !important; line-height: 1.5; }
+    .dashboard-grid [id] { scroll-margin-top: 18px; }
     .auth-status { min-height: 1.4em; margin: 4px 0 0 !important; color: var(--muted); font-size: .82rem !important; }
     .auth-close { float: right; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 1.3rem; }
     .account-menu { position: relative; }
@@ -353,15 +387,20 @@
     html.dashboard-page-mode .dashboard-dialog::backdrop { background: var(--bg); }
     @media (max-width: 850px) {
       .dashboard-grid { grid-template-columns: 1fr; }
+      .dashboard-hero { grid-template-columns: 1fr; }
     }
     @media (max-width: 650px) {
       .dashboard-topbar { flex-wrap: wrap; gap: 10px; }
       .dashboard-topbar > div:first-child > p:last-child { font-size: .8rem; }
       .dashboard-header-actions { gap: 7px; margin-left: auto; }
       .dashboard-admin-badge { padding: 7px 8px; font-size: .62rem; }
+      .dashboard-hero { gap: 14px; margin: 12px 0; padding: 16px; }
+      .dashboard-quick-actions { grid-template-columns: 1fr 1fr; }
+      .dashboard-quick-link { min-height: 43px; padding: 8px; font-size: .68rem; }
       .dashboard-overview { grid-template-columns: 1fr; gap: 8px; margin: 12px 0; }
       .dashboard-stat { padding: 11px 13px; }
       .dashboard-plan-list { grid-template-columns: 1fr; }
+      .dashboard-release-fields { grid-template-columns: 1fr; }
       .dashboard-card { padding: 14px; }
       html.dashboard-page-mode .dashboard-dialog[open] { padding: 18px 14px; }
     }
@@ -602,6 +641,18 @@
       </header>
       <p class="auth-status" id="dashboardStatus" role="status" aria-live="polite"></p>
 
+      <section class="dashboard-hero" aria-label="Dashboard quick actions" data-da-aria-label="Dashboard-genveje" data-en-aria-label="Dashboard quick actions">
+        <div class="dashboard-hero-copy">
+          <span class="dashboard-hero-label" data-da="Community control center" data-en="Community control center">Community control center</span>
+          <h3 data-da="Dit fællesskab. Dit kontrolrum." data-en="Your community. Your command center.">Dit fællesskab. Dit kontrolrum.</h3>
+          <p data-da="Sæt serveren op, og hold medlemmerne opdateret — samlet ét sted." data-en="Set up your server and keep members up to date, all in one place.">Sæt serveren op, og hold medlemmerne opdateret — samlet ét sted.</p>
+        </div>
+        <nav class="dashboard-quick-actions" aria-label="Quick actions" data-da-aria-label="Hurtige handlinger" data-en-aria-label="Quick actions">
+          <a class="dashboard-quick-link" href="#discordConfigTitle"><span>01</span><span data-da="Serveropsætning" data-en="Server setup">Serveropsætning</span><span aria-hidden="true">↘</span></a>
+          <a class="dashboard-quick-link" href="#discordMessageTitle"><span>02</span><span data-da="Send besked" data-en="Send a message">Send besked</span><span aria-hidden="true">↘</span></a>
+        </nav>
+      </section>
+
       <section class="dashboard-overview" aria-label="Server overview" data-da-aria-label="Serveroversigt" data-en-aria-label="Server overview">
         <article class="dashboard-stat">
           <span class="dashboard-stat-label" data-da="Discord-server" data-en="Discord server">Discord-server</span>
@@ -663,12 +714,52 @@
             <span class="dashboard-card-chip" data-da="Kun administratorer" data-en="Admins only">Kun administratorer</span>
           </div>
           <form class="discord-message-form dashboard-message-form" id="discordMessageForm">
+            <p class="dashboard-template-heading" data-da="Start med en skabelon" data-en="Start with a template">Start med en skabelon</p>
+            <div class="dashboard-message-templates" aria-label="Message templates" data-da-aria-label="Beskedskabeloner" data-en-aria-label="Message templates">
+              <button class="dashboard-template-button" type="button" data-message-template="announcement" data-da="📢 Nyhed" data-en="📢 Announcement">📢 Nyhed</button>
+              <button class="dashboard-template-button" type="button" data-message-template="event" data-da="📅 Event" data-en="📅 Event">📅 Event</button>
+              <button class="dashboard-template-button" type="button" data-message-template="update" data-da="🛠️ Opdatering" data-en="🛠️ Update">🛠️ Opdatering</button>
+            </div>
             <label><span data-da="Besked" data-en="Message">Besked</span><textarea id="discordMessage" maxlength="1800" required></textarea></label>
             <div class="dashboard-message-count" id="discordMessageCount" aria-live="polite">0 / 1800</div>
             <button class="button button-primary" id="sendDiscordMessage" type="submit" data-da="Send til Discord" data-en="Send to Discord">Send til Discord</button>
           </form>
+          <div class="dashboard-message-preview" aria-label="Discord message preview" data-da-aria-label="Forhåndsvisning af Discord-besked" data-en-aria-label="Discord message preview">
+            <div class="dashboard-preview-heading">
+              <span class="dashboard-preview-avatar" aria-hidden="true">EJ</span>
+              <div class="dashboard-preview-meta">
+                <strong>EJ Crosshair Studio</strong>
+                <span class="dashboard-preview-channel" id="dashboardPreviewChannel">Ingen kanal valgt</span>
+              </div>
+              <span class="dashboard-preview-tag" data-da="FORHÅNDSVISNING" data-en="PREVIEW">FORHÅNDSVISNING</span>
+            </div>
+            <p class="dashboard-preview-text" id="dashboardMessagePreviewText">Din besked vises her, mens du skriver.</p>
+          </div>
           <p class="auth-status" id="discordMessageStatus" role="status" aria-live="polite"></p>
           <p class="dashboard-setup-note" data-da="Beskeder sendes kun til den gemte kanal. Discord-mentions er deaktiveret for at undgå utilsigtede ping." data-en="Messages go only to the saved channel. Discord mentions are disabled to prevent accidental pings.">Beskeder sendes kun til den gemte kanal. Discord-mentions er deaktiveret for at undgå utilsigtede ping.</p>
+        </section>
+
+        <section class="dashboard-card dashboard-release-card" id="releaseManagementCard" aria-labelledby="releaseManagementTitle" hidden>
+          <div class="dashboard-card-heading">
+            <div>
+              <h3 id="releaseManagementTitle" data-da="Udgiv app-opdatering" data-en="Publish an app update">Udgiv app-opdatering</h3>
+              <p data-da="Upload den nye installer. Når uploaden er færdig, annoncerer dashboardet opdateringen på Discord." data-en="Upload the new installer. Once the upload finishes, the dashboard announces the update on Discord.">Upload den nye installer. Når uploaden er færdig, annoncerer dashboardet opdateringen på Discord.</p>
+            </div>
+            <span class="dashboard-card-chip" data-da="Developer-rang kræves" data-en="Developer role required">Developer-rang kræves</span>
+          </div>
+          <form class="dashboard-form dashboard-release-form" id="releaseManagementForm">
+            <div class="dashboard-release-fields">
+              <label><span data-da="Versionsnummer" data-en="Version">Versionsnummer</span><input id="releaseVersion" type="text" maxlength="50" placeholder="1.2.0" required></label>
+              <label><span data-da="Ny installer (.exe)" data-en="New installer (.exe)">Ny installer (.exe)</span><input id="releaseInstaller" type="file" accept=".exe,application/vnd.microsoft.portable-executable,application/octet-stream" required></label>
+            </div>
+            <label><span data-da="Opdateringsbesked til Discord" data-en="Update notes for Discord">Opdateringsbesked til Discord</span><textarea id="releaseNotes" maxlength="1400" required></textarea></label>
+            <div class="dashboard-inline">
+              <button class="button button-primary" id="publishRelease" type="submit" data-da="Upload og annoncer opdatering" data-en="Upload and announce update">Upload og annoncer opdatering</button>
+              <button class="button" id="retryReleaseAnnouncement" type="button" hidden data-da="Prøv Discord-opslag igen" data-en="Retry Discord announcement">Prøv Discord-opslag igen</button>
+            </div>
+          </form>
+          <p class="auth-status" id="releaseManagementStatus" role="status" aria-live="polite"></p>
+          <p class="dashboard-release-note" data-da="Den nye fil erstatter den nuværende private download. Oplysningerne sendes til dashboardets valgte Discord-kanal med et link til hjemmesiden. Eksisterende signed downloadlinks udløber som normalt." data-en="The new file replaces the current private download. Release details are posted to the dashboard’s selected Discord channel with a link to the website. Existing signed download links expire as usual.">Den nye fil erstatter den nuværende private download. Oplysningerne sendes til dashboardets valgte Discord-kanal med et link til hjemmesiden. Eksisterende signed downloadlinks udløber som normalt.</p>
         </section>
       </div>
 
@@ -754,6 +845,7 @@
     const dashboardStatus = document.getElementById('dashboardStatus');
     const discordConfigStatus = document.getElementById('discordConfigStatus');
     const discordMessageStatus = document.getElementById('discordMessageStatus');
+    const releaseManagementStatus = document.getElementById('releaseManagementStatus');
     const authButton = document.getElementById('authButton');
     const accountMenu = document.getElementById('accountMenu');
     const discordAvatar = document.getElementById('discordAvatar');
@@ -769,6 +861,14 @@
     const dashboardGuildDetail = document.getElementById('dashboardGuildDetail');
     const dashboardChannelNameElement = document.getElementById('dashboardChannelName');
     const dashboardChannelPlanCount = document.getElementById('dashboardChannelPlanCount');
+    const dashboardPreviewChannel = document.getElementById('dashboardPreviewChannel');
+    const dashboardMessagePreviewText = document.getElementById('dashboardMessagePreviewText');
+    const releaseManagementCard = document.getElementById('releaseManagementCard');
+    const releaseInstaller = document.getElementById('releaseInstaller');
+    const releaseVersion = document.getElementById('releaseVersion');
+    const releaseNotes = document.getElementById('releaseNotes');
+    const publishReleaseButton = document.getElementById('publishRelease');
+    const retryReleaseAnnouncement = document.getElementById('retryReleaseAnnouncement');
     const setupPlanCount = document.getElementById('setupPlanCount');
     const serverSetupPreview = document.getElementById('serverSetupPreview');
     let supabaseClient = null;
@@ -781,6 +881,21 @@
     let currentSetupExisting = [];
     let currentDiscordConfig = null;
     let currentDiscordGuild = null;
+    let pendingReleaseAnnouncement = null;
+    const messageTemplates = {
+      announcement: {
+        da: '📢 NYHED\n\nVi har en opdatering til jer:\n[Skriv beskeden her]\n\nTak fordi I er en del af fællesskabet!',
+        en: '📢 ANNOUNCEMENT\n\nWe have an update for you:\n[Write your message here]\n\nThanks for being part of the community!'
+      },
+      event: {
+        da: '📅 KOMMENDE EVENT\n\nHvad: [event]\nHvornår: [dato og tid]\n\nVi glæder os til at se jer!',
+        en: '📅 UPCOMING EVENT\n\nWhat: [event]\nWhen: [date and time]\n\nWe look forward to seeing you there!'
+      },
+      update: {
+        da: '🛠️ SERVEROPDATERING\n\nStatus: [skriv opdateringen her]\n\nTak for tålmodigheden!',
+        en: '🛠️ SERVER UPDATE\n\nStatus: [write your update here]\n\nThanks for your patience!'
+      }
+    };
 
     function authConfigured() {
       return window.supabase && SUPABASE_URL.startsWith('https://') &&
@@ -810,6 +925,7 @@
       dashboardChannelNameElement.textContent = selectedChannelName
         ? `#${selectedChannelName}`
         : (currentLanguage === 'en' ? 'Not selected' : 'Ikke valgt');
+      updateDiscordMessagePreview();
     }
 
     function renderSetupPlan(plan, existingChannels, placeholderMessage) {
@@ -906,6 +1022,19 @@
     function updateDiscordMessageCount() {
       discordMessageCount.textContent = `${discordMessage.value.length} / 1800`;
       discordMessageCount.dataset.limit = String(discordMessage.value.length >= 1700);
+    }
+
+    function updateDiscordMessagePreview() {
+      const selectedOption = discordChannel.options[discordChannel.selectedIndex];
+      const channelName = selectedOption && selectedOption.value
+        ? `#${selectedOption.textContent}`
+        : currentDiscordConfig && currentDiscordConfig.channelName
+          ? `#${currentDiscordConfig.channelName}`
+          : '';
+      dashboardPreviewChannel.textContent = channelName ||
+        (currentLanguage === 'en' ? 'No channel selected' : 'Ingen kanal valgt');
+      dashboardMessagePreviewText.textContent = discordMessage.value.trim() ||
+        (currentLanguage === 'en' ? 'Your message preview will appear here.' : 'Din besked vises her, mens du skriver.');
     }
 
     function isDiscordSession(session) {
@@ -1062,9 +1191,11 @@
       if (dashboardDialog.open) return;
       dashboardRouteMessage.hidden = true;
       dashboardDialog.showModal();
+      releaseManagementCard.hidden = true;
       setStatus(dashboardStatus, currentLanguage === 'en' ? 'Loading Discord settings…' : 'Indlæser Discord-opsætning…', false);
       try {
         const result = await invokeBackend('discord-config', { action: 'current' });
+        releaseManagementCard.hidden = result.canManageReleases !== true;
         discordClientId = result.clientId || '';
         discordConnect.disabled = !discordClientId;
         currentDiscordConfig = result.config || null;
@@ -1276,6 +1407,83 @@
       }
     }
 
+    async function postReleaseAnnouncement(release) {
+      const result = await invokeBackend('discord-release', {
+        action: 'publish',
+        version: release.version,
+        notes: release.notes,
+        language: release.language
+      });
+      if (result.ok !== true) throw new Error(currentLanguage === 'en'
+        ? 'The Discord announcement could not be confirmed.'
+        : 'Discord-opslaget kunne ikke bekræftes.');
+      pendingReleaseAnnouncement = null;
+      retryReleaseAnnouncement.hidden = true;
+      setStatus(releaseManagementStatus, currentLanguage === 'en'
+        ? 'Installer replaced and update announced on Discord.'
+        : 'Installationsfilen er skiftet, og opdateringen er annonceret på Discord.', false);
+    }
+
+    async function uploadAndPublishRelease(event) {
+      event.preventDefault();
+      const file = releaseInstaller.files && releaseInstaller.files[0];
+      const version = releaseVersion.value.trim();
+      const notes = releaseNotes.value.trim();
+      if (!file || file.size === 0 || !file.name.toLowerCase().endsWith('.exe')) {
+        setStatus(releaseManagementStatus, currentLanguage === 'en'
+          ? 'Choose a Windows installer ending in .exe.'
+          : 'Vælg en Windows-installationsfil, der slutter på .exe.', true);
+        return;
+      }
+      if (!version || !notes) return;
+
+      const confirmation = currentLanguage === 'en'
+        ? `Replace the current installer with ${file.name} as version ${version}, then announce it in the configured Discord channel?\n\n${notes}`
+        : `Erstat den nuværende installationsfil med ${file.name} som version ${version}, og annoncér den derefter på den valgte Discord-kanal?\n\n${notes}`;
+      if (!window.confirm(confirmation)) return;
+
+      publishReleaseButton.disabled = true;
+      retryReleaseAnnouncement.hidden = true;
+      pendingReleaseAnnouncement = null;
+      try {
+        setStatus(releaseManagementStatus, currentLanguage === 'en'
+          ? 'Preparing secure upload…'
+          : 'Forbereder sikker upload…', false);
+        const upload = await invokeBackend('discord-release', { action: 'prepare-upload' });
+        if (upload.path !== DOWNLOAD_OBJECT || typeof upload.token !== 'string' || !upload.token) {
+          throw new Error(currentLanguage === 'en'
+            ? 'A secure installer upload could not be prepared.'
+            : 'En sikker upload af installationsfilen kunne ikke forberedes.');
+        }
+
+        const { error } = await supabaseClient.storage
+          .from(DOWNLOAD_BUCKET)
+          .uploadToSignedUrl(upload.path, upload.token, file, {
+            contentType: 'application/octet-stream',
+            cacheControl: '60'
+          });
+        if (error) throw error;
+
+        pendingReleaseAnnouncement = { version, notes, language: currentLanguage };
+        releaseInstaller.value = '';
+        setStatus(releaseManagementStatus, currentLanguage === 'en'
+          ? 'Installer uploaded. Publishing the Discord announcement…'
+          : 'Installationsfil uploadet. Sender opdateringen til Discord…', false);
+        await postReleaseAnnouncement(pendingReleaseAnnouncement);
+      } catch (error) {
+        if (pendingReleaseAnnouncement) {
+          retryReleaseAnnouncement.hidden = false;
+          setStatus(releaseManagementStatus, currentLanguage === 'en'
+            ? `Installer replaced, but the Discord announcement failed: ${error.message}`
+            : `Installationsfilen er skiftet, men Discord-opslaget mislykkedes: ${error.message}`, true);
+        } else {
+          setStatus(releaseManagementStatus, error.message, true);
+        }
+      } finally {
+        publishReleaseButton.disabled = false;
+      }
+    }
+
     discordLogin.addEventListener('click', async () => {
       if (!supabaseClient) {
         openAuthDialog();
@@ -1311,6 +1519,9 @@
         const { error } = await supabaseClient.auth.signOut();
         if (error) throw error;
         signingOut = false;
+        pendingReleaseAnnouncement = null;
+        retryReleaseAnnouncement.hidden = true;
+        setStatus(releaseManagementStatus, '', false);
         accountMenu.open = false;
         if (dashboardDialog.open) dashboardDialog.close();
         if (isDashboardPage) window.location.replace(window.location.pathname);
@@ -1376,7 +1587,20 @@
     document.getElementById('setupDiscordServer').addEventListener('click', setupDiscordServer);
     document.getElementById('discordConfigForm').addEventListener('submit', saveDiscordConfig);
     discordChannel.addEventListener('change', () => updateDashboardOverview());
-    discordMessage.addEventListener('input', updateDiscordMessageCount);
+    discordMessage.addEventListener('input', () => {
+      updateDiscordMessageCount();
+      updateDiscordMessagePreview();
+    });
+    document.querySelectorAll('[data-message-template]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const template = messageTemplates[button.dataset.messageTemplate];
+        if (!template) return;
+        discordMessage.value = template[currentLanguage];
+        updateDiscordMessageCount();
+        updateDiscordMessagePreview();
+        discordMessage.focus();
+      });
+    });
     document.getElementById('discordMessageForm').addEventListener('submit', async (event) => {
       event.preventDefault();
       const button = document.getElementById('sendDiscordMessage');
@@ -1387,11 +1611,24 @@
         await invokeBackend('discord-post-message', { message });
         discordMessage.value = '';
         updateDiscordMessageCount();
+        updateDiscordMessagePreview();
         setStatus(discordMessageStatus, currentLanguage === 'en' ? 'Message sent to Discord.' : 'Beskeden er sendt til Discord.', false);
       } catch (error) {
         setStatus(discordMessageStatus, error.message, true);
       } finally {
         button.disabled = false;
+      }
+    });
+    document.getElementById('releaseManagementForm').addEventListener('submit', uploadAndPublishRelease);
+    retryReleaseAnnouncement.addEventListener('click', async () => {
+      if (!pendingReleaseAnnouncement) return;
+      retryReleaseAnnouncement.disabled = true;
+      try {
+        await postReleaseAnnouncement(pendingReleaseAnnouncement);
+      } catch (error) {
+        setStatus(releaseManagementStatus, error.message, true);
+      } finally {
+        retryReleaseAnnouncement.disabled = false;
       }
     });
     document.getElementById('discordSignOut').addEventListener('click', () => signOut(dashboardStatus));

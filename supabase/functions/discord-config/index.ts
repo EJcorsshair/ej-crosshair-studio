@@ -9,6 +9,7 @@ import {
   HttpError,
   jsonResponse,
   requireDashboardAccess,
+  developerRoleId,
   requireDashboardRole,
   dashboardGuildId,
   dashboardRoleId,
@@ -149,12 +150,14 @@ Deno.serve(async (request) => {
         .maybeSingle();
       if (error) throw new HttpError(500, "Could not load Discord settings.");
       const botToken = getDiscordBotToken();
-      await requireDashboardRole(botToken, discordUserId);
+      const { roles, member } = await requireDashboardRole(botToken, discordUserId);
       const currentConfig = data?.guild_id === dashboardGuildId ? data : null;
       return jsonResponse({
         clientId: Deno.env.get("DISCORD_CLIENT_ID") || "",
         dashboardGuildId,
         setupPlanVersion,
+        canManageReleases: roles.some((role) => role.id === developerRoleId) &&
+          member.roles.includes(developerRoleId),
         config: currentConfig ? {
           guildId: currentConfig.guild_id,
           guildName: currentConfig.guild_name,
