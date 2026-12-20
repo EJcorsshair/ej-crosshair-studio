@@ -9,7 +9,9 @@ import {
   HttpError,
   jsonResponse,
   requireDashboardAccess,
+  requireDashboardRole,
   dashboardGuildId,
+  dashboardRoleId,
 } from "../_shared/discord.ts";
 import type { DiscordChannel } from "../_shared/discord.ts";
 
@@ -23,16 +25,21 @@ type RequestBody = {
 const isSnowflake = (value: string | undefined): value is string =>
   typeof value === "string" && /^\d{17,20}$/.test(value);
 
-const setupPlanVersion = 2;
-type PlannedChannel = { name: string; type: 0 | 2; topic?: string };
+const setupPlanVersion = 3;
+type PlannedChannel = { name: string; type: 0 | 2; topic?: string; readOnly?: boolean };
 type PlannedCategory = { name: string; channels: PlannedChannel[] };
+
+const viewChannelPermission = 1n << 10n;
+const sendMessagesPermission = 1n << 11n;
+const connectPermission = 1n << 20n;
+const speakPermission = 1n << 21n;
 
 const professionalSetupPlan: PlannedCategory[] = [
   {
     name: "EJ Crosshair Studio",
     channels: [
-      { name: "welcome", type: 0, topic: "Start here for information about the EJ Crosshair Studio community." },
-      { name: "announcements", type: 0, topic: "Official EJ Crosshair Studio news and updates." },
+      { name: "welcome", type: 0, readOnly: true, topic: "Start here for information about the EJ Crosshair Studio community." },
+      { name: "announcements", type: 0, readOnly: true, topic: "Official EJ Crosshair Studio news and updates." },
       { name: "community", type: 0, topic: "Discuss EJ Crosshair Studio and share your crosshair setups." },
       { name: "support", type: 0, topic: "Ask for help with EJ Crosshair Studio." },
     ],
@@ -40,10 +47,10 @@ const professionalSetupPlan: PlannedCategory[] = [
   {
     name: "INFORMATION",
     channels: [
-      { name: "rules", type: 0, topic: "Community guidelines and expectations." },
-      { name: "server-guide", type: 0, topic: "How to use the server and find the right channels." },
-      { name: "release-notes", type: 0, topic: "Updates and changes to EJ Crosshair Studio." },
-      { name: "status-updates", type: 0, topic: "Service availability and important operational updates." },
+      { name: "rules", type: 0, readOnly: true, topic: "Community guidelines and expectations." },
+      { name: "server-guide", type: 0, readOnly: true, topic: "How to use the server and find the right channels." },
+      { name: "release-notes", type: 0, readOnly: true, topic: "Updates and changes to EJ Crosshair Studio." },
+      { name: "status-updates", type: 0, readOnly: true, topic: "Service availability and important operational updates." },
     ],
   },
   {
@@ -62,7 +69,7 @@ const professionalSetupPlan: PlannedCategory[] = [
     channels: [
       { name: "bug-reports", type: 0, topic: "Report reproducible issues with the app or website." },
       { name: "feature-requests", type: 0, topic: "Suggest improvements and vote on ideas." },
-      { name: "known-issues", type: 0, topic: "Track acknowledged issues and workarounds." },
+      { name: "known-issues", type: 0, readOnly: true, topic: "Track acknowledged issues and workarounds." },
       { name: "help-desk", type: 0, topic: "Get help with setup, profiles, and using the app." },
     ],
   },
@@ -80,6 +87,46 @@ const publicSetupPlan = professionalSetupPlan.map((category) => ({
   name: category.name,
   channels: category.channels.map(({ name, type }) => ({ name, type })),
 }));
+
+function getCategoryPermissionOverwrites(guildId: string) {
+  return [{
+    id: guildId,
+    type: 0,
+    allow: viewChannelPermission.toString(),
+    deny: "0",
+  }];
+}
+
+function getChannelPermissionOverwrites(guildId: string, channel: PlannedChannel) {
+  if (channel.type === 2) {
+    return [{
+      id: guildId,
+      type: 0,
+      allow: (viewChannelPermission | connectPermission | speakPermission).toString(),
+      deny: "0",
+    }];
+  }
+
+  const everyoneAllow = viewChannelPermission |
+    (channel.readOnly ? 0n : sendMessagesPermission);
+  const everyoneDeny = channel.readOnly ? sendMessagesPermission : 0n;
+  const overwrites = [{
+    id: guildId,
+    type: 0,
+    allow: everyoneAllow.toString(),
+    deny: everyoneDeny.toString(),
+  }];
+
+  if (channel.readOnly) {
+    overwrites.push({
+      id: dashboardRoleId,
+      type: 0,
+      allow: (viewChannelPermission | sendMessagesPermission).toString(),
+      deny: "0",
+    });
+  }
+  return overwrites;
+}
 
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") {
@@ -102,19 +149,17 @@ Deno.serve(async (request) => {
         .maybeSingle();
       if (error) throw new HttpError(500, "Could not load Discord settings.");
       const botToken = getDiscordBotToken();
-      if (data) {
-        await requireDashboardAccess(botToken, data.guild_id, discordUserId);
-      } else {
-        await requireDashboardAccess(botToken, dashboardGuildId, discordUserId);
-      }
+      await requireDashboardRole(botToken, discordUserId);
+      const currentConfig = data?.guild_id === dashboardGuildId ? data : null;
       return jsonResponse({
         clientId: Deno.env.get("DISCORD_CLIENT_ID") || "",
+        dashboardGuildId,
         setupPlanVersion,
-        config: data ? {
-          guildId: data.guild_id,
-          guildName: data.guild_name,
-          channelId: data.channel_id,
-          channelName: data.channel_name,
+        config: currentConfig ? {
+          guildId: currentConfig.guild_id,
+          guildName: currentConfig.guild_name,
+          channelId: currentConfig.channel_id,
+          channelName: currentConfig.channel_name,
         } : null,
       });
     }
@@ -155,7 +200,11 @@ Deno.serve(async (request) => {
           try {
             const category = await discordApi<DiscordChannel>(botToken, `/guilds/${body.guildId}/channels`, {
               method: "POST",
-              body: JSON.stringify({ name: plannedCategory.name, type: 4 }),
+              body: JSON.stringify({
+                name: plannedCategory.name,
+                type: 4,
+                permission_overwrites: getCategoryPermissionOverwrites(body.guildId),
+              }),
             });
             categoryId = category.id;
           } catch (error) {
@@ -188,8 +237,11 @@ Deno.serve(async (request) => {
             await discordApi<DiscordChannel>(botToken, `/guilds/${body.guildId}/channels`, {
               method: "POST",
               body: JSON.stringify({
-                ...plannedChannel,
+                name: plannedChannel.name,
+                type: plannedChannel.type,
+                ...(plannedChannel.topic ? { topic: plannedChannel.topic } : {}),
                 parent_id: categoryId,
+                permission_overwrites: getChannelPermissionOverwrites(body.guildId, plannedChannel),
               }),
             });
           } catch (error) {

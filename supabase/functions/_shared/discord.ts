@@ -138,7 +138,7 @@ type DiscordGuild = { id: string; name: string; owner_id: string };
 type DiscordMember = { roles: string[] };
 
 export const dashboardGuildId = "1583982431084486783";
-const dashboardRoleId = "1584027398230249482";
+export const dashboardRoleId = "1584027398230249482";
 
 export function hasAdministratorPermission(permissions: string): boolean {
   return /^\d+$/.test(permissions) && (BigInt(permissions) & 8n) !== 0n;
@@ -178,19 +178,27 @@ async function requireGuildAdmin(
   return { guild, roles };
 }
 
-export async function requireDashboardAccess(
+export async function requireDashboardRole(
   botToken: string,
-  targetGuildId: string,
   discordUserId: string,
 ) {
-  const accessGuild = await requireGuildAdmin(
+  return requireGuildAdmin(
     botToken,
     dashboardGuildId,
     discordUserId,
     dashboardRoleId,
   );
-  if (targetGuildId === dashboardGuildId) return accessGuild;
-  return requireGuildAdmin(botToken, targetGuildId, discordUserId);
+}
+
+export async function requireDashboardAccess(
+  botToken: string,
+  targetGuildId: string,
+  discordUserId: string,
+) {
+  if (targetGuildId !== dashboardGuildId) {
+    throw new HttpError(403, "The dashboard can only configure its designated Discord server.");
+  }
+  return requireDashboardRole(botToken, discordUserId);
 }
 
 export function errorResponse(error: unknown): Response {
@@ -200,7 +208,7 @@ export function errorResponse(error: unknown): Response {
       return jsonResponse({ error: "The Discord bot credentials are invalid." }, 503);
     }
     if (error.status === 403) {
-      return jsonResponse({ error: "The bot cannot access that server or perform this action. Check that it has View Channels, Send Messages, and Manage Channels permissions." }, 403);
+      return jsonResponse({ error: "The bot cannot access that server or perform this action. Check that it has View Channels, Send Messages, Manage Channels, Connect, and Speak permissions." }, 403);
     }
     if (error.status === 404) {
       return jsonResponse({ error: "The bot could not find that server or member. Check the server ID and make sure the bot is installed." }, 404);
